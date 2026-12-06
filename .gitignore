@@ -49,6 +49,9 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
+*.edf
+*.npy
+
 # Data and models (uncomment if these shouldn't be committed)
 # data/
 # *.csv
