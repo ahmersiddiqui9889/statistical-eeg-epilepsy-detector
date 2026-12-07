@@ -1,0 +1,6 @@
+Selected=cra_left
+Direction=-1
+Training_AUC=0.562940
+Heldout_AUC=0.623333
+Threshold=-0.009227
+Errors=0

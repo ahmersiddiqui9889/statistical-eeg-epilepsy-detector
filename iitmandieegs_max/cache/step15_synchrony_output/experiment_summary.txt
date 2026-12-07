@@ -1,0 +1,4 @@
+Selected=spectral_burst
+Training_OOF_AUC=0.768427
+Heldout_AUC=0.756111
+Threshold=1.950840
