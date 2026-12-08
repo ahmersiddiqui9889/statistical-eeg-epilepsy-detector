@@ -1,4 +1,5 @@
 Selected=spectral_burst
-Training_OOF_AUC=0.768427
-Heldout_AUC=0.756111
-Threshold=1.950840
+Training_OOF_AUC=0.779762
+Validation_AUC=0.781250
+Final_test_status=HELD_BACK
+Threshold=2.315200

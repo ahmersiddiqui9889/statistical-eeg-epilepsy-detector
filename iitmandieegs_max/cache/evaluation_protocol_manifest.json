@@ -1,0 +1,1021 @@
+{
+  "summary": {
+    "protocol": "patient-level-dev-validation-final-test-v1",
+    "final_test_fraction": 0.2,
+    "development_validation_fraction": 0.2,
+    "final_test_seed": 20261208,
+    "development_validation_seed": 20261209,
+    "train": {
+      "n": 127,
+      "healthy": 63,
+      "epileptic": 64
+    },
+    "validation": {
+      "n": 32,
+      "healthy": 16,
+      "epileptic": 16
+    },
+    "final_test": {
+      "n": 40,
+      "healthy": 20,
+      "epileptic": 20
+    }
+  },
+  "rows": [
+    {
+      "key": "healthy__EHPG909981",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__LJMD148395",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__MAXO59628",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__NUM16112022",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__NUM9112022",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SHBG606691",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SHGK102144",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SHPP237071",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SHPP530920",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKCT290738",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKCT456059",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKCT508857",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKCT610860",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKCT650946",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD10082024",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD1034554",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD1039787",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD10620",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKDD1071996",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD1076752",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD112022",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKDD128964",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKDD140425",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKDD141022",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD1622023",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD200022",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD212105",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD212222",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD218890",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD220622",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKDD221010",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD230012",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD230224",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD232322",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD232508",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD246622",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD261222",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD270722",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD309487",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKDD310724",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD3333330",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKDD3333334",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKDD449233",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD481924",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD489743",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD493512",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD637849",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKDD638768",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKDD785496",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKDD789500",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD80880",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKDD871447",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD872315",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD887744",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKDD958744",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKMS10082024",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKMS110725",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKMS1254",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKMS151024",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKMS170824",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKMS190324",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS190725",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS20824",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKMS2121",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS25012024",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS290624",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKMS300324",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS301122",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKMS343434",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKMS391230",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS4321",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS51222",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS525376",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS562542",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS570739",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS571409",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKMS574478",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS601663",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS6042024",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS60824",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS61222",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS655154",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS657352",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS657646",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS659825",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS660693",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKMS679844",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS679859",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS679958",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKMS680075",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKMS680083",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS680853",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS685304",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKMS703911",
+      "label": 0,
+      "split": "final_test"
+    },
+    {
+      "key": "healthy__SKMS719857",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKMS721787",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKMS731723",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "healthy__SKMS738732",
+      "label": 0,
+      "split": "validation"
+    },
+    {
+      "key": "healthy__SKMS740034",
+      "label": 0,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__DWRK104127",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__MAXO44713",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__MAXO64420",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__NHWZ206017",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SHGN265060",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SHPP424521",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SHPP637012",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SHPP700862",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SHPS115307",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKCT192305",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKCT192958",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKCT379854",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKCT399731",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKCT437280",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKDD1035844",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKDD1097858",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKDD220016",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD349272",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD397579",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKDD428476",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD467270",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD529326",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKDD590053",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKDD890347",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD896018",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKDD915651",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD916149",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD916921",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD933600",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD935981",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD952974",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKDD957954",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKDD971606",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKMS244449",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKMS266919",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS323525",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS380492",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS420805",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS435220",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS448625",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS461667",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS469737",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS473344",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS479384",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS482636",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS516689",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS516801",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS519128",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS523184",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS524763",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS526459",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS528283",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS539742",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS540334",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS549000",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS556318",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKMS557300",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS559310",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS569839",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS572261",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS573926",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKMS573948",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS575455",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS576195",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS580457",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS585325",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS589758",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS589938",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS603002",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS604012",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS605156",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS608693",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKMS609211",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS612983",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS616332",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS618479",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS619319",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS667307",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS671936",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS676343",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS684404",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS691651",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS697501",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKMS702155",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS708034",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS708484",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS717328",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKMS717888",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKMS718135",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS719849",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS720084",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS720683",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKMS721753",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__SKMS732007",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS738405",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS741160",
+      "label": 1,
+      "split": "validation"
+    },
+    {
+      "key": "epileptic__SKMS741316",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__SKMS742148",
+      "label": 1,
+      "split": "final_test"
+    },
+    {
+      "key": "epileptic__VSLI355887",
+      "label": 1,
+      "split": "train"
+    },
+    {
+      "key": "epileptic__VSLI668504",
+      "label": 1,
+      "split": "train"
+    }
+  ]
+}
