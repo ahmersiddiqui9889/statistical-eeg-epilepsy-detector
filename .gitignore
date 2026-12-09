@@ -54,6 +54,7 @@ Thumbs.db
 
 .pi/
 report/
+AGENTS.md
 
 # Data and models (uncomment if these shouldn't be committed)
 # data/
