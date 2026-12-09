@@ -1,0 +1,17 @@
+setting,detector,train_oof_auc,train_oof_sd,validation_auc
+raw,var_p95,0.767857,0.000000,0.714844
+raw,slowfast_med,0.610863,0.000000,0.679688
+raw,line_p95,0.737351,0.000000,0.644531
+raw,combo_var_slowfast_line,0.781498,0.005295,0.769531
+kalman_light,var_p95,0.751488,0.000000,0.738281
+kalman_light,slowfast_med,0.606399,0.000000,0.675781
+kalman_light,line_p95,0.759673,0.000000,0.652344
+kalman_light,combo_var_slowfast_line,0.762624,0.002748,0.769531
+kalman_medium,var_p95,0.742312,0.000000,0.730469
+kalman_medium,slowfast_med,0.602679,0.000000,0.664062
+kalman_medium,line_p95,0.764633,0.000000,0.691406
+kalman_medium,combo_var_slowfast_line,0.755184,0.001989,0.773438
+kalman_strong,var_p95,0.725694,0.000000,0.714844
+kalman_strong,slowfast_med,0.589534,0.000000,0.664062
+kalman_strong,line_p95,0.773810,0.000000,0.703125
+kalman_strong,combo_var_slowfast_line,0.747545,0.001849,0.730469
