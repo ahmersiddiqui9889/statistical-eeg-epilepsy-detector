@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+  <rect width="1000" height="620" fill="white"/>
+  <text x="500" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="bold">Recording time selection protocol</text>
+  <text x="500" y="73" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#444">Skip the first 60 s, then retain at most 20 min of usable EEG</text>
+
+  <text x="55" y="135" font-family="Arial, sans-serif" font-size="21" font-weight="bold">A. Recording longer than 21 min</text>
+  <line x1="100" y1="225" x2="900" y2="225" stroke="#333" stroke-width="5"/>
+  <rect x="100" y="185" width="55" height="80" fill="#d9d9d9" stroke="#555"/>
+  <rect x="155" y="185" width="600" height="80" fill="#5b9bd5" stroke="#2f5597"/>
+  <rect x="755" y="185" width="145" height="80" fill="#f2f2f2" stroke="#888"/>
+  <text x="127" y="216" text-anchor="middle" font-family="Arial" font-size="16">0–60 s</text>
+  <text x="127" y="241" text-anchor="middle" font-family="Arial" font-size="14">skip</text>
+  <text x="455" y="216" text-anchor="middle" font-family="Arial" font-size="19" fill="white" font-weight="bold">retain: 60–1260 s</text>
+  <text x="455" y="241" text-anchor="middle" font-family="Arial" font-size="15" fill="white">20 min maximum</text>
+  <text x="827" y="216" text-anchor="middle" font-family="Arial" font-size="16">remaining</text>
+  <text x="827" y="241" text-anchor="middle" font-family="Arial" font-size="14">not used</text>
+  <text x="100" y="300" font-family="Arial" font-size="15">recording start</text>
+  <text x="755" y="300" font-family="Arial" font-size="15">20 min retained endpoint</text>
+
+  <text x="55" y="370" font-family="Arial, sans-serif" font-size="21" font-weight="bold">B. Recording shorter than 21 min but at least 5 min usable</text>
+  <line x1="100" y1="460" x2="900" y2="460" stroke="#333" stroke-width="5"/>
+  <rect x="100" y="420" width="55" height="80" fill="#d9d9d9" stroke="#555"/>
+  <rect x="155" y="420" width="470" height="80" fill="#70ad47" stroke="#548235"/>
+  <rect x="625" y="420" width="275" height="80" fill="#f2f2f2" stroke="#aaa" stroke-dasharray="7 6"/>
+  <text x="127" y="451" text-anchor="middle" font-family="Arial" font-size="16">0–60 s</text>
+  <text x="127" y="476" text-anchor="middle" font-family="Arial" font-size="14">skip</text>
+  <text x="390" y="451" text-anchor="middle" font-family="Arial" font-size="19" fill="white" font-weight="bold">retain available EEG</text>
+  <text x="390" y="476" text-anchor="middle" font-family="Arial" font-size="15" fill="white">up to the recording end</text>
+  <text x="762" y="451" text-anchor="middle" font-family="Arial" font-size="16" fill="#666">no padding</text>
+  <text x="762" y="476" text-anchor="middle" font-family="Arial" font-size="14" fill="#666">no invented samples</text>
+  <text x="100" y="535" font-family="Arial" font-size="15">recording start</text>
+  <text x="625" y="535" font-family="Arial" font-size="15">actual recording end</text>
+
+  <rect x="100" y="570" width="18" height="18" fill="#d9d9d9" stroke="#555"/><text x="128" y="585" font-family="Arial" font-size="15">discarded initial interval</text>
+  <rect x="340" y="570" width="18" height="18" fill="#5b9bd5" stroke="#2f5597"/><text x="368" y="585" font-family="Arial" font-size="15">retained full window</text>
+  <rect x="585" y="570" width="18" height="18" fill="#70ad47" stroke="#548235"/><text x="613" y="585" font-family="Arial" font-size="15">retained shorter recording</text>
+</svg>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="draw.io" version="30.2.4">
+  <diagram name="Whole-dataset stratified five-fold cross-validation">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1100" pageHeight="700">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Whole-dataset stratified five-fold cross-validation" style="text;html=1;align=center;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="260" y="30" width="580" height="40" as="geometry"/></mxCell>
+        <mxCell id="all" value="100% of usable recordings&#xa;199 patient-disjoint recordings&#xa;99 healthy / 100 epilepsy-diagnosis" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#64748B;fontColor=#1E293B;fontSize=17;fontStyle=1;spacing=10;" vertex="1" parent="1"><mxGeometry x="315" y="105" width="470" height="75" as="geometry"/></mxCell>
+        <mxCell id="dev" value="All 199 recordings&#xa;Used in repeated stratified five-fold cross-validation" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#17365D;fontSize=15;fontStyle=1;spacing=10;" vertex="1" parent="1"><mxGeometry x="95" y="290" width="650" height="105" as="geometry"/></mxCell>
+        <mxCell id="test" value="No separate final test split&#xa;Whole-dataset out-of-fold evaluation" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#5B1B15;fontSize=15;fontStyle=1;spacing=10;" vertex="1" parent="1"><mxGeometry x="760" y="290" width="250" height="105" as="geometry"/></mxCell>
+        <mxCell id="train" value="Fold training&#xa;Four folds&#xa;Approximately 79 healthy / 80 epilepsy-diagnosis&#xa;Parameters fit in training folds only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#17365D;fontSize=14;spacing=8;" vertex="1" parent="1"><mxGeometry x="105" y="500" width="300" height="105" as="geometry"/></mxCell>
+        <mxCell id="val" value="Held-out fold&#xa;One stratified fold&#xa;Approximately 20 healthy / 20 epilepsy-diagnosis&#xa;Out-of-fold scoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5B4A00;fontSize=14;spacing=8;" vertex="1" parent="1"><mxGeometry x="430" y="500" width="300" height="105" as="geometry"/></mxCell>
+        <mxCell id="firewall" value="Repeated across 5 folds&#xa;Each recording is held out once per assignment&#xa;No separate 20% test set" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#5B1B15;fontSize=14;spacing=8;" vertex="1" parent="1"><mxGeometry x="760" y="500" width="250" height="105" as="geometry"/></mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=blockThin;endFill=1;" edge="1" parent="1" source="all" target="dev"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=blockThin;endFill=1;" edge="1" parent="1" source="all" target="test"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="four training folds" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=blockThin;endFill=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dev" target="train"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=blockThin;endFill=1;" edge="1" parent="1" source="dev" target="val"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="out-of-fold" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=blockThin;endFill=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="test" target="firewall"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

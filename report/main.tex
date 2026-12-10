@@ -1,0 +1,1423 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{svg}
+\usepackage{hyperref}
+\usepackage{hyperref}
+\usepackage{hyperref}
+\usepackage{hyperref}
+\graphicspath{{figures/external/}{figures/EDA/}{figures/notebooks/00_initial_test/}{figures/notebooks/01_preprocessing/}{figures/notebooks/102_variance_detector_cv/}{figures/notebooks/103_channel_combinations_cv/}{figures/notebooks/104_feature_families_cv/}{figures/drawio/}}
+
+\title{EEG-Based Epilepsy Detection}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Background}
+
+Electroencephalography (EEG) records the electrical activity of the brain through scalp electrodes. Because epilepsy is associated with abnormal neuronal activity, EEG is an important supporting tool in neurological assessment. However, EEG signals vary substantially between recordings because of artifacts, electrode conditions, patient state, medication, and normal biological variability.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\linewidth]{figures/notebooks/00_initial_test/healthy_preprocessed_eeg.pdf}
+    \caption{Healthy-control EEG example.}
+    \label{fig:healthy-eeg}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\linewidth]{figures/notebooks/00_initial_test/epileptic_preprocessed_eeg.pdf}
+    \caption{Epilepsy-diagnosis EEG example.}
+    \label{fig:epileptic-eeg}
+\end{figure}
+
+\subsection{Problem statement}
+
+Manual EEG interpretation requires specialist expertise and can be time-consuming. Automated analysis may assist by identifying signal characteristics associated with an epilepsy diagnosis. The central problem addressed in this project is therefore:
+
+\begin{quote}
+Can transparent EEG signal-processing features distinguish recordings from people with a documented epilepsy diagnosis from recordings of healthy controls?
+\end{quote}
+
+This is a recording-level classification problem. It is not intended to detect seizure onset or to confirm individual interictal epileptiform discharges.
+
+\subsection{Objectives}
+
+The objectives of this project are to:
+\begin{enumerate}
+    \item preprocess and quality-check multichannel EEG recordings;
+    \item investigate interpretable amplitude, morphology, spectral, entropy, regional, and synchrony features;
+    \item compare feature families using patient-disjoint development and validation partitions; and
+    \item identify a reproducible and transparent baseline for EEG-based epilepsy-diagnosis detection.
+\end{enumerate}
+
+\subsection{Scope and limitations}
+
+The study focuses on 19-channel scalp EEG recordings sampled at 125~Hz and uses recording-level healthy versus epilepsy-diagnosis labels. The analysis is limited to signal-processing and statistical scoring methods; detailed implementation choices and evaluation procedures are presented in the methodology section.
+
+The available labels do not include expert seizure or IED annotations. Consequently, the results cannot establish seizure sensitivity, event-level IED accuracy, or clinical diagnostic validity. Additional factors such as age, medication, vigilance state, recording duration, acquisition conditions, and artifacts may influence the observed differences. The system should therefore be regarded as an exploratory research method rather than a clinical diagnostic device.
+
+\section{Methodology}
+
+\subsection{Exploratory data analysis}
+
+Exploratory data analysis (EDA) was performed before signal processing using the recording manifest and EDF headers. The analysis checked class balance, patient and file uniqueness, recording duration, channel configuration, sampling rate, file availability, and potential acquisition confounds. These checks determined the common representation and the quality-control rules used in the subsequent methodology.
+
+The manifest contained 200 recordings from 200 unique patients, balanced between 100 healthy controls and 100 epilepsy-diagnosis recordings. No duplicate patient identifiers or SHA-256 file hashes were found, and all manifest files were present on disk. One recording was only 2~s long; it was excluded because it did not satisfy the minimum usable-duration requirement.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{01_class_balance.pdf}
+    \caption{Class balance in the manifest.}
+    \label{fig:eda-class}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{02_channel_count.pdf}
+    \caption{EDF channel-count distribution.}
+    \label{fig:eda-channels}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{03_sampling_rates.pdf}
+    \caption{Sampling rates extracted from EDF headers.}
+    \label{fig:eda-sampling}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{04_duration_bands.pdf}
+    \caption{Recording-duration bands.}
+    \label{fig:eda-duration}
+\end{figure}
+
+The key manifest findings shown in Figures~\ref{fig:eda-class}--\ref{fig:eda-duration} are summarized below.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Class, recording, and file characteristics identified during EDA.}
+    \label{tab:eda-key-findings}
+    \begin{tabular}{p{0.25\linewidth}p{0.62\linewidth}}
+        \toprule
+        EDA property & Manifest finding and methodological implication \\
+        \midrule
+        Class balance & 100 healthy and 100 epilepsy-diagnosis recordings; the classes are initially balanced. \\
+        Channel count & EDF files contain 30--44 channels; a fixed 19-channel EEG montage is required for comparability. \\
+        Sampling rate & Rates are 125, 200, 250, 256, and 500~Hz; 125~Hz is most common with 145 files, while 256~Hz occurs in 7 files, motivating resampling to 125~Hz. \\
+        Duration bands & The median duration is 25.45~min, but durations are highly variable; one 2~s recording is excluded and a fixed analysis interval is used. \\
+        File-size bands & Files range from under 10~MB to over 200~MB; file size is treated as an acquisition/export property, not an EEG predictor. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The EDF headers showed heterogeneous acquisition formats: channel counts ranged from 30 to 44 and sampling rates were 125, 200, 250, 256, or 500~Hz. The most common rate was 125~Hz (145 files), while 7 files used 256~Hz. To avoid comparing incompatible representations, the analysis selected a fixed 19-channel scalp montage and resampled the signals to 125~Hz. Recording durations were also heterogeneous: the median was 25.45~min, the interquartile range was 24.31--34.18~min, and one extreme recording lasted approximately 24.75~h. This motivated a fixed analysis interval, a minimum duration check, complete-window processing, and robust window summaries rather than padding or comparing entire recordings directly. File-size bands were also inspected because large differences in file size can reflect duration, channel count, or export format rather than physiology.
+
+\subsubsection{Electrode and channel selection}
+
+The EDF files contain different numbers of signals, including non-EEG and auxiliary channels. To obtain a common spatial representation, the analysis retained the standard 19-channel scalp montage:
+
+\begin{center}
+\begin{tabular}{lllll}
+\toprule
+FP1 & FP2 & F7 & F3 & FZ \\
+F4 & F8 & T3 & C3 & CZ \\
+C4 & T4 & T5 & P3 & PZ \\
+P4 & T6 & O1 & O2 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These electrodes were chosen because they provide broad coverage of frontal, temporal, central, parietal, and occipital regions while remaining available as a consistent scalp subset across the recordings. The fixed montage prevents variation in the number or identity of EDF signals from becoming a source of artificial class separation. It also supports later regional summaries and makes the feature extraction reproducible. The selected channels are arranged according to their approximate scalp positions in Figure~\ref{fig:electrode-montage}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.45\linewidth]{21_electrodes_on_head.pdf}
+    \caption{Approximate positions of the selected 19 scalp electrodes in the standardized montage.}
+    \label{fig:electrode-montage}
+\end{figure}
+
+The data-integrity checks found 200 unique patient IDs, zero duplicate patient IDs, zero duplicate SHA-256 hashes, and zero missing files on disk. One recording was shorter than 60~s and one was shorter than 5~min; these are the same 2~s recording identified above. Duration ranged from 0.03 to 1485.02~min, with first quartile 24.31~min, median 25.45~min, and third quartile 34.18~min. EDF channel counts ranged from 30 to 44, with quartiles 31, 31, and 31. Sampling rates ranged from 125 to 500~Hz and included 125, 200, 250, 256, and 500~Hz; the first quartile and median were 125~Hz, while the third quartile was 200~Hz.
+
+The metadata audit found 84 male, 78 female, and 38 unknown sex entries, with 44 missing dates of birth. Recording years were 2021 (1), 2022 (70), 2023 (32), 2024 (47), 2025 (35), and 2026 (15). Header-style categories were Hospital ID plus name (153), fully blanked (37), and numeric code plus name (10). These variables were retained for audit and confound assessment only; they were not used as EEG predictors. The 37 fully blanked EDF headers do not represent unresolved duplicate patients: each is linked in the manifest to a distinct \texttt{patient\_id}, and the manifest contains 200 rows with 200 unique patient identifiers. Thus, the blank header fields hide demographic/header content, not patient identity in the study manifest.
+
+The EDA also inspected representative filtered traces and group-level Welch spectra. These visual checks showed substantial overlap between groups and recording-specific variability, so the later analysis treats spectral plots as descriptive and evaluates features using patient-disjoint development and validation partitions. Metadata and file properties are used for auditing and confound checks, not as predictive EEG features.
+
+Additional manifest fields revealed 84 male, 78 female, and 38 unknown sex entries; 44 recordings had missing dates of birth. The recordings span 2021--2026, with the largest concentration in 2022. EDF header strings fall into three formatting categories, and file sizes range from less than 10~MB to more than 200~MB. These patterns reinforce that demographic and export metadata should not be used as predictive features without careful confound analysis.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{05_sex_metadata.pdf}
+    \caption{Sex metadata extracted from the manifest.}
+    \label{fig:eda-sex}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{06_recording_year.pdf}
+    \caption{Recording-year distribution.}
+    \label{fig:eda-year}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{07_file_size_bands.pdf}
+    \caption{EDF file-size bands.}
+    \label{fig:eda-size}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{08_header_style.pdf}
+    \caption{EDF header-style categories.}
+    \label{fig:eda-header}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\linewidth]{figures/external/group_median_psd.pdf}
+    \caption{Representative group-level spectral inspection. The overlapping distributions motivate spectral features but do not constitute a classifier.}
+    \label{fig:eda-psd}
+\end{figure}
+
+\subsection{Data preprocessing}
+
+The preprocessing stage converted the heterogeneous EDF recordings into a common numerical representation before feature extraction. The procedure was implemented in `01\_preprocessing.ipynb` and applied independently to each recording so that all later analyses used the same channel order, units, sampling rate, time range, and reference.
+
+\subsubsection{Recording selection and time range}
+
+Each EDF file was read directly from its header and signal records. The first 60~s were skipped where sufficient data were available. This removes the initial setup interval, during which electrode placement, impedance stabilization, amplifier settling, or recording-start transients may create non-representative activity. At most 1200~s (20~min) were retained from each recording, providing a common upper bound on computational cost and preventing unusually long recordings from contributing disproportionately many windows. The 20-minute value is an upper limit, not a required length: each recording retains the available common duration after the 60-second offset. In the saved cache, 176 of 199 recordings contain exactly 20~min, while shorter recordings retain between approximately 7.08 and 20~min. A recording needed at least 300~s (5~min) of usable data. Thus, the 2~s healthy recording `SKDD211221.edf` was rejected, while 199 recordings were successfully converted into cached arrays. Figure~\ref{fig:recording-truncation} illustrates the two cases: long recordings are capped at 20~min after the skipped interval, while shorter valid recordings contribute all available post-offset data without padding.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\linewidth]{22_recording_truncation.pdf}
+    \caption{Recording-duration selection protocol. The first 60~s are discarded; up to 20~min of subsequent data are retained. If the recording ends earlier but satisfies the minimum-duration rule, the available data are retained without padding.}
+    \label{fig:recording-truncation}
+\end{figure}
+
+\subsubsection{Channel selection and physical units}
+
+The EDF files contained variable channel configurations and auxiliary signals. Only the standardized 19-channel scalp montage shown in Figure~\ref{fig:electrode-montage} was retained, in the fixed order
+\[
+\text{FP1, FP2, F7, F3, FZ, F4, F8, T3, C3, CZ, C4, T4, T5, P3, PZ, P4, T6, O1, O2}.
+\]
+This choice provides consistent frontal, temporal, central, parietal, and occipital coverage while preventing file-specific channel availability from becoming a shortcut for classification. A file was rejected if any selected channel was missing.
+
+EDF samples are stored as digital integer values. The preprocessing code converted each integer sample $d$ to a physical value using the EDF digital-to-physical calibration:
+\[
+x_{\mathrm{phys}} = \frac{(d-d_{\min})(p_{\max}-p_{\min})}{d_{\max}-d_{\min}} + p_{\min},
+\]
+where $d_{\min},d_{\max}$ are the digital limits and $p_{\min},p_{\max}$ are the physical limits in the EDF header. The resulting values were then converted to microvolts using the declared unit: volts were multiplied by $10^{6}$, millivolts by $10^{3}$, and microvolts were left unchanged. This calibration is essential because raw integer magnitudes are device-dependent and cannot be compared across files.
+
+\subsubsection{FFT band-pass filtering and resampling}
+
+Each selected channel was filtered in the frequency domain. Before the FFT, the signal was reflect-padded by up to five seconds to reduce edge discontinuities. The real FFT was multiplied by a soft band-pass gain: frequencies below 1~Hz and above 40~Hz were attenuated, with gradual transition regions rather than abrupt frequency cuts. The inverse FFT was then used to recover the filtered time series, and the padding was removed. The 1--40~Hz range suppresses slow baseline drift and high-frequency contamination while retaining the principal scalp-EEG rhythms used by the later time-domain and spectral features.
+
+The original EDF sampling rates were heterogeneous, so each channel was band-pass filtered from 1--40~Hz and then linearly interpolated onto a 125~Hz time grid. No separate 50~Hz notch filter was applied in the preprocessing pipeline. A common rate was required for fixed two-second windows, comparable spectral estimates, and identical feature definitions. The selected rate also matched the most common EDF rate in the manifest and was sufficient for the retained 1--40~Hz band under the Nyquist criterion. After interpolation, all channels were truncated to the shortest common length and average referenced at every sample by subtracting the across-channel mean:
+\[
+X_{\mathrm{ref}}(c,t)=X(c,t)-\frac{1}{19}\sum_{j=1}^{19}X(j,t).
+\]
+The resulting array therefore has shape $(19,\,N)$, is expressed in microvolts, and is comparable across recordings. The value of $N$ is recording-dependent; the cache is not padded to the shortest recording in the dataset. Instead, only the channels within each recording are made equal in length, preserving as much valid data as possible.
+
+For subsequent feature extraction, each cached recording is divided into non-overlapping two-second windows. At 125~Hz, each window contains
+\[
+125\ \text{samples/s}\times 2\ \text{s}=250\ \text{samples per channel}.
+\]
+Only complete windows are used, so the final incomplete tail of a recording is discarded rather than zero-padded. Across the 199 cached recordings this produced 117,503 complete two-second windows, or approximately 3,916.8 minutes of recording time. The 176 full-length recordings contribute 600 windows each; shorter recordings contribute proportionally fewer windows. This fixed window size makes amplitude, morphology, and spectral calculations comparable while avoiding assumptions about the missing tail of a short recording.
+
+\subsubsection{Cached NumPy representation}
+
+The processed arrays were saved as 32-bit floating-point NumPy files in `iitmandieegs\_max/cache/{healthy,epileptic}/`. NumPy format was chosen because it preserves the two-dimensional numerical array without EDF header overhead, loads efficiently for repeated experiments, and allows memory-mapped access when needed. The cache also separates preprocessing from feature engineering: every detector reads the same immutable signal representation instead of repeatedly parsing EDF files or applying slightly different filters.
+
+Files were written first to a temporary `.tmp.npy` path and then atomically renamed to the final `.npy` path. Existing arrays were reused on later runs, making the preprocessing resumable. A `preprocess\_log.csv` recorded the group, source file, processing status, retained duration, and median channel standard deviation. The final run produced 199 ready arrays and recorded the single short-file exclusion. Representative cached traces are shown in Figures~\ref{fig:preprocessed-healthy} and~\ref{fig:preprocessed-epileptic}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{figures/notebooks/01_preprocessing/01_preprocessing_healthy.pdf}
+    \caption{Example cached and preprocessed healthy-control recording.}
+    \label{fig:preprocessed-healthy}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{figures/notebooks/01_preprocessing/01_preprocessing_epileptic.pdf}
+    \caption{Example cached and preprocessed epilepsy-diagnosis recording.}
+    \label{fig:preprocessed-epileptic}
+\end{figure}
+
+\subsection{Windowing and variance summaries}
+
+After preprocessing, each cached recording was divided into non-overlapping two-second windows of 250 samples per channel. Complete windows were used directly for feature calculation, and any final incomplete tail was discarded rather than padded. Across the 199 cached recordings this produced 117,503 complete two-second windows, or approximately 3,916.8 minutes of recording time.
+
+Notebook 02 used these windows to compare three transparent variance summaries. The analysis first used the median window variance as an intuitive robust baseline: it represents the typical activity level while reducing the influence of isolated segments. During inspection, however, we recognized that a median can suppress high-amplitude windows that may contain useful abnormal activity. We therefore compared summaries that retain more information from the upper tail. The \emph{whole} feature is the logarithm of the mean channel variance over the available recording interval. The \emph{median} feature is the logarithm of the median window variance after taking the median across the 19 channels. The \emph{p95} feature is the logarithm of the 95th percentile of the channel-median window variances. The p95 statistic preserves elevated but recurring activity without allowing a single maximum window to dominate. The logarithm reduces the influence of the highly skewed variance scale and makes the distributions more suitable for the statistical model. For every window index $w$, the 19 channel variances are kept synchronized: one variance is calculated for each corresponding two-second channel window, and the median is taken across those 19 values. The next window index is processed in the same way, producing one channel-aggregated value per window.
+
+\subsection{Variance features and evaluation protocol}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\linewidth]{channel_median_aggregation.pdf}
+    \caption{Parallel channel-wise variance calculation and median aggregation for one synchronized two-second window. The procedure is repeated for every window in the recording.}
+    \label{fig:channel-median-aggregation}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.58\linewidth]{figures/notebooks/102_variance_detector_cv/02_variance_whole_hist.pdf}
+    \caption{Whole-recording variance distribution.}
+    \label{fig:variance-whole}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.58\linewidth]{figures/notebooks/102_variance_detector_cv/02_variance_median_hist.pdf}
+    \caption{Median window-variance distribution.}
+    \label{fig:variance-median}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.58\linewidth]{figures/notebooks/102_variance_detector_cv/02_variance_p95_hist.pdf}
+    \caption{95th-percentile window-variance distribution.}
+    \label{fig:variance-p95}
+\end{figure}
+
+The p95 distribution is shown separately because it preserves the upper-tail activity that motivated its selection over the median summary.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.58\linewidth]{figures/notebooks/102_variance_detector_cv/02_variance_roc.pdf}
+    \caption{Validation ROC curve for the p95 variance detector.}
+    \label{fig:variance-roc}
+\end{figure}
+
+Notebook 02 evaluates all 199 usable recordings using stratified five-fold cross-validation. In each fold, four folds are used to fit the Gaussian class models and the held-out fold is used for evaluation. The folds are balanced by diagnosis, and every recording is held out exactly once, producing out-of-fold scores for the complete dataset.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\linewidth]{figures/drawio/variance_5fold_cv.pdf}
+    \caption{Stratified five-fold cross-validation used by Notebook 02. Each fold fits the model on four folds and evaluates the held-out fold; the held-out predictions are pooled into out-of-fold metrics.}
+    \label{fig:five-fold-cv}
+\end{figure}
+
+\subsubsection{Five-fold cross-validation on the complete dataset}
+
+The three variance summaries were compared using stratified five-fold cross-validation over all 199 usable recordings. Each fold contained 39 or 40 held-out recordings with balanced healthy and epilepsy-diagnosis counts. In each iteration, the Gaussian parameters for the two classes were estimated using the other four folds only, and the held-out fold was scored once. Thus, every recording contributed exactly one out-of-fold score; there was no separate 20\% final-test partition and no additional validation subset inside an 80\% development set.
+
+For a feature value $x$, the notebook calculated the class log-likelihood ratio
+\[
+\Lambda(x)=\log p(x\mid\text{epileptic})-\log p(x\mid\text{healthy}),
+\]
+where each class density was a univariate Gaussian. The held-out fold received scores from parameters that had not been fitted using that fold. The five fold AUC values were then averaged and their standard deviation was reported.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Notebook 102 cell 6: five-fold comparison of the variance features.}
+    \label{tab:variance-feature-cv}
+    \begin{tabular}{lcc}
+        \toprule
+        Feature & Mean fold AUC $\pm$ SD & Pooled out-of-fold AUC \\
+        \midrule
+        Whole-recording variance & 0.64 $\pm$ 0.04 & 0.61 \\
+        Median window variance & 0.68 $\pm$ 0.08 & 0.67 \\
+        95th-percentile variance (p95) & 0.70 $\pm$ 0.08 & 0.70 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The cross-validation results were 0.64$\pm$0.04 for the whole-recording variance, 0.68$\pm$0.08 for the median window variance, and 0.70$\pm$0.08 for the 95th-percentile variance. The p95 summary was therefore selected for the subsequent detector because it gave the strongest pooled out-of-fold separation among the three candidates. This selection was made within the same cross-validation analysis, without using a separate validation or final-test partition.
+
+\subsubsection{Out-of-fold detector evaluation}
+
+After selecting p95, the Neyman--Pearson threshold was estimated separately within each training portion of each fold from the healthy training scores, targeting a nominal false-alarm level of $\alpha=0.10$. The frozen fold-specific detector was then applied to that fold's held-out recordings. Across folds, the mean detection probability was $P_d=0.41\pm0.13$, the mean false-alarm probability was $P_{fa}=0.11\pm0.04$, and the mean AUC was $0.70\pm0.08$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Notebook 102 cell 7: fold-specific p95 detector results.}
+    \label{tab:p95-fold-results}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Fold & $\eta$ & $P_d$ & $P_{fa}$ & AUC \\
+        \midrule
+        1 & -0.157 & 0.20 & 0.15 & 0.58 \\
+        2 & 0.083 & 0.45 & 0.10 & 0.66 \\
+        3 & -0.120 & 0.40 & 0.10 & 0.72 \\
+        4 & 0.061 & 0.60 & 0.15 & 0.82 \\
+        5 & -0.008 & 0.40 & 0.05 & 0.72 \\
+        \midrule
+        Mean $\pm$ SD & --- & $0.41\pm0.13$ & $0.11\pm0.04$ & $0.70\pm0.08$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Pooling the five held-out predictions produced the following confusion matrix, with rows representing true healthy and epilepsy-diagnosis groups and columns representing predicted healthy and epilepsy-diagnosis groups:
+\[
+\begin{bmatrix}
+88 & 11\\
+59 & 41
+\end{bmatrix}.
+\]
+
+\begin{table}[htbp]
+    \centering
+    \caption{Notebook 102 cell 7: pooled out-of-fold confusion matrix.}
+    \label{tab:p95-confusion}
+    \begin{tabular}{lrr}
+        \toprule
+        & Predicted healthy & Predicted epilepsy diagnosis \\
+        \midrule
+        True healthy & 88 & 11 \\
+        True epilepsy diagnosis & 59 & 41 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The pooled out-of-fold AUC was $0.704$, with a 95\% bootstrap interval of $[0.628,0.776]$ from 2,000 resamples. Repeating the complete five-fold procedure with ten alternative fold assignments gave AUC $=0.696\pm0.005$. These are whole-dataset out-of-fold estimates; no locked final-test result is claimed.
+
+The all-recording refit, used only to display fitted densities and not to evaluate performance, gave approximately $N(4.32,0.64^2)$ for healthy recordings and $N(5.18,1.44^2)$ for epilepsy-diagnosis recordings.
+
+\subsection{Channel and window aggregation comparison}
+
+Notebook 103 extended the variance baseline by testing how the 19 channels and the sequence of two-second windows should be reduced to a single recording-level feature. The evaluation used all 199 recordings and repeated stratified five-fold cross-validation ten times with different fold assignments. In every fold, feature-model parameters were estimated from the training recordings only, and each held-out recording received an out-of-fold score. There was no separate validation or final-test partition.
+
+For each recording, the notebook first calculated one variance per channel and two-second window. It then compared seven channel-level reductions: the median, mean, maximum, mean of the three largest channels, 90th percentile, maximum-to-median ratio, and the largest left--right asymmetry across seven homologous electrode pairs. Each channel-reduced sequence was summarized over windows using either its median or its 95th percentile. These combinations produced 14 window-derived features, supplemented by the whole-recording variance feature, for 15 single-number candidates. The focal channel reductions excluded FP1 and FP2 because these frontal-polar channels are particularly susceptible to ocular contamination; the standard median and all-channel models retained the complete 19-channel representation.
+
+The notebook also evaluated two multichannel Gaussian models using the 19 channel-level typical values: an independent-channel likelihood model and a joint Gaussian model with diagonal covariance shrinkage. The independent model sums channel-wise log-likelihood ratios, while the joint model retains covariance information after shrinkage. These comparisons test whether a spatially robust scalar summary is preferable to modelling all channel levels together.
+
+\begin{table}[htbp]
+    \centering
+    \scriptsize
+    \caption{Notebook 103 repeated five-fold cross-validation results over all recordings. Gaussian scores are mean AUC $\pm$ SD over ten fold assignments; the one-sided column uses only the direction of the feature difference.}
+    \label{tab:notebook103-results}
+    \begin{tabular}{lcc}
+        \toprule
+        Method & Gaussian AUC (mean $\pm$ SD) & One-sided AUC \\
+        \midrule
+        median\_ch $|$ p95 & 0.718 $\pm$ 0.006 & 0.737 \\
+        all 19 channels, independent & 0.703 $\pm$ 0.007 & --- \\
+        all 19 channels, joint & 0.695 $\pm$ 0.017 & --- \\
+        mean\_ch $|$ p95 & 0.677 $\pm$ 0.007 & 0.705 \\
+        median\_ch $|$ med & 0.675 $\pm$ 0.007 & 0.713 \\
+        p90\_ch $|$ p95 & 0.662 $\pm$ 0.008 & 0.682 \\
+        mean\_ch $|$ med & 0.656 $\pm$ 0.008 & 0.696 \\
+        p90\_ch $|$ med & 0.640 $\pm$ 0.008 & 0.673 \\
+        top3\_ch $|$ med & 0.637 $\pm$ 0.009 & 0.671 \\
+        max\_ch $|$ med & 0.631 $\pm$ 0.010 & 0.665 \\
+        top3\_ch $|$ p95 & 0.609 $\pm$ 0.012 & 0.642 \\
+        asym $|$ med & 0.552 $\pm$ 0.017 & 0.547 \\
+        max\_ch $|$ p95 & 0.551 $\pm$ 0.013 & 0.604 \\
+        ratio $|$ p95 & 0.540 $\pm$ 0.020 & 0.607 \\
+        ratio $|$ med & 0.503 $\pm$ 0.010 & 0.478 \\
+        asym $|$ p95 & 0.471 $\pm$ 0.030 & 0.484 \\
+        whole signal variance & 0.605 $\pm$ 0.010 & --- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The strongest Gaussian candidate was `median\_ch|p95`, with AUC $=0.718\pm0.006$. Its one-sided AUC was 0.737, indicating that the direction of the feature difference was stable without requiring a Gaussian likelihood model. The independent and joint all-channel models achieved AUCs of 0.703 and 0.695, respectively, while the whole-signal variance baseline achieved 0.605. The result supports a two-stage aggregation: first take a robust median across channels, then retain the upper temporal tail using the 95th percentile across windows. The lower performance of the ratio and asymmetry features indicates that focality and left--right imbalance were less informative than the spatially robust amplitude summary in this dataset.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/notebooks/103_channel_combinations_cv/03_channel_combinations_roc_panels.pdf}
+    \caption{Notebook 103 out-of-fold ROC comparisons. The panels compare median and 95th-percentile temporal summaries after different channel reductions, followed by whole-signal and multichannel reference models.}
+    \label{fig:notebook103-roc-panels}
+\end{figure}
+
+The per-channel standardized differences are shown in Figure~\ref{fig:notebook103-channel-levels}. The value for each electrode is the difference between the epileptic and healthy mean log-variance levels divided by the pooled within-group spread. This diagnostic checks whether the group separation is confined to a small number of electrodes or is distributed across the montage.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\linewidth]{figures/notebooks/103_channel_combinations_cv/03_channel_levels.pdf}
+    \caption{Per-channel standardized difference in log variance: epilepsy-diagnosis group minus healthy group.}
+    \label{fig:notebook103-channel-levels}
+\end{figure}
+
+As a confound check, age was available for 155 of the 199 recordings. The correlation between age and `median\_ch|p95` was 0.03 in healthy recordings and $-0.23$ in epilepsy-diagnosis recordings. A descriptive one-sided AUC among adult recordings was 0.69. These checks do not establish clinical validity, but they provide evidence that the selected feature is not simply a direct proxy for age in this sample.
+
+For the selected `median\_ch|p95` feature, Notebook 103 used nested out-of-fold threshold estimation. In each outer fold, the Gaussian scorer was fit on the other four folds, while the operating threshold was estimated from inner out-of-fold scores of the healthy recordings in the outer training set. The held-out fold was then evaluated once. This prevents the held-out fold from influencing either the score model or its threshold.
+
+The outer-fold results were $P_d=0.42\pm0.13$, $P_{fa}=0.09\pm0.04$, and AUC $=0.73\pm0.07$. The pooled out-of-fold confusion matrix was
+\[
+\begin{bmatrix}
+90 & 9\\
+58 & 42
+\end{bmatrix},
+\]
+with rows representing true healthy and epilepsy-diagnosis groups and columns representing predicted healthy and epilepsy-diagnosis groups. The pooled out-of-fold ROC curve is shown in Figure~\ref{fig:notebook103-validation-roc}; its AUC was 0.719 with a 95\% bootstrap interval of $[0.643,0.792]$ from 2,000 resamples.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Notebook 103 nested-threshold evaluation for the selected `median\_ch|p95` feature.}
+    \label{tab:notebook103-threshold}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Fold & $\eta$ & $P_d$ & $P_{fa}$ & AUC \\
+        \midrule
+        1 & 0.173 & 0.20 & 0.05 & 0.62 \\
+        2 & 0.406 & 0.45 & 0.10 & 0.67 \\
+        3 & 0.216 & 0.40 & 0.05 & 0.78 \\
+        4 & 0.291 & 0.60 & 0.15 & 0.80 \\
+        5 & 0.206 & 0.45 & 0.11 & 0.76 \\
+        \midrule
+        Mean $\pm$ SD & --- & $0.42\pm0.13$ & $0.09\pm0.04$ & $0.73\pm0.07$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{figures/notebooks/103_channel_combinations_cv/03_channel_validation_roc.pdf}
+    \caption{Pooled out-of-fold ROC curve for the selected `median\_ch|p95` detector with nested cross-validated thresholds.}
+    \label{fig:notebook103-validation-roc}
+\end{figure}
+
+Overall, Notebook 103 shows that the channel-median followed by temporal-p95 feature is the strongest transparent candidate among the tested aggregation rules. It improves on the whole-recording variance baseline while avoiding the complexity of a full multichannel covariance model. The repeated fold assignments and nested threshold estimation provide a whole-dataset out-of-fold assessment rather than a result from a held-out validation or final-test subset.
+
+\subsection{Expansion to interpretable feature families}
+
+Notebook 104 extends the variance baseline by asking a more specific question: does the separation between healthy and epilepsy-diagnosis recordings come from one amplitude statistic, or can it be explained and improved by combining complementary descriptions of the EEG? The expansion was deliberately kept interpretable. Instead of using a large opaque representation, the notebook constructs three families of recording-level features: amplitude and waveform shape, relative spectral power, and a multiscale spike-rate summary. Every feature is computed from the same 199 usable recordings and evaluated with repeated stratified cross-validation.
+
+\paragraph{Evaluation design.}
+The evaluation uses ten different stratified five-fold partitions. In each repetition, every recording is scored out of fold: the parameters used to score a recording are estimated from the other four folds only. Thus, the reported AUCs describe performance on recordings that were not used to fit the corresponding class model. There is no separate validation or final-test set in this experiment. This is appropriate for comparing feature definitions on the available sample, but it also means that the results should be interpreted as development-stage estimates rather than as an independent clinical validation. Because the manifest contains one recording per unique patient, these recording-level folds are also patient-disjoint for this dataset.
+
+\paragraph{Window-level construction.}
+Each recording is divided into non-overlapping 2~s windows at 125~Hz. For each window and each of the 19 channels, the notebook computes five amplitude or shape quantities: log variance, log line length, Hjorth mobility, Hjorth complexity, and kurtosis. It also computes relative power in the delta (1--4~Hz), theta (4--8~Hz), alpha (8--13~Hz), beta (13--30~Hz), and 6--9~Hz bands using a Hann-windowed FFT. A further spectral contrast is
+\[
+    \mathrm{slowfast}=\log\left(\frac{P_{\delta}+P_{\theta}}
+    {P_{\alpha}+P_{\beta}}\right),
+\]
+where the powers are relative to the total 1--30~Hz power in that window. The median across channels is taken first, giving one robust value per window. The recording-level value is then either the median or the 95th percentile across its windows. This ordering is important: it prevents a single noisy electrode from dominating the spatial summary while still allowing the temporal upper tail to represent intermittent abnormal activity.
+
+A separate spike-rate family uses triangular matched filters with half-widths of 2, 3, 4, 6, 8, 10, and 12 samples, corresponding approximately to 32--192~ms. The filter responses are normalized by a robust median-absolute-deviation noise estimate. Local peaks above thresholds $K=5$, $7$, or $9$ are retained as candidates. An event requires coincident candidates on 2--10 of the 17 non-FP1/FP2 channels within 40~ms, and events closer than 0.3~s are merged. The resulting feature is the logarithm of events per clean minute. These rules make the spike features auditable, while the three thresholds provide a small sensitivity analysis rather than a single arbitrary detector setting.
+
+\paragraph{Single-feature comparison.}
+The computation produced 25 scalar features from all 199 recordings. The Gaussian score fits a separate normal distribution in each class; the one-sided score simply ranks recordings in the direction observed in the training folds. A one-sided AUC above 0.5 therefore means that the feature direction is learned from training data rather than assumed in advance. Table~\ref{tab:notebook104-single-features} lists the complete comparison.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Notebook 104 repeated cross-validated AUCs for the 25 scalar features. The reported value is the mean over ten stratified five-fold assignments; the one-sided column is the directional ranking score.}
+    \label{tab:notebook104-single-features}
+    \scriptsize
+    \begin{tabular}{lrr@{\qquad}lrr}
+        \toprule
+        Feature & Gaussian & One-sided & Feature & Gaussian & One-sided \\
+        \midrule
+        \texttt{var|p95} & 0.718 & 0.737 & \texttt{rel\_delta|med} & 0.619 & 0.578 \\
+        \texttt{var|med} & 0.675 & 0.713 & \texttt{rel\_delta|p95} & 0.605 & 0.554 \\
+        \texttt{linelen|p95} & 0.676 & 0.684 & \texttt{rel\_beta|med} & 0.591 & 0.600 \\
+        \texttt{rel\_alpha|p95} & 0.655 & 0.670 & \texttt{spike5} & 0.600 & 0.575 \\
+        \texttt{rel\_theta|p95} & 0.628 & 0.654 & \texttt{kurtosis|med} & 0.591 & 0.579 \\
+        \texttt{mobility|p95} & 0.653 & 0.562 & \texttt{rel\_beta|p95} & 0.590 & 0.571 \\
+        \texttt{slowfast|med} & 0.644 & 0.648 & \texttt{spike7} & 0.583 & 0.567 \\
+        \texttt{linelen|med} & 0.637 & 0.646 & \texttt{complexity|p95} & 0.569 & 0.583 \\
+        \texttt{slowfast|p95} & 0.638 & 0.645 & \texttt{rel\_t69|med} & 0.577 & 0.556 \\
+        \texttt{complexity|med} & 0.645 & 0.634 & \texttt{spike9} & 0.561 & 0.548 \\
+        \texttt{mobility|med} & 0.641 & 0.620 & \texttt{rel\_t69|p95} & 0.535 & 0.549 \\
+        \texttt{rel\_alpha|med} & 0.618 & 0.641 & & & \\
+        \texttt{kurtosis|p95} & 0.603 & 0.638 & & & \\
+        \texttt{rel\_theta|med} & 0.623 & 0.635 & & & \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The leading feature is again the 95th-percentile variance summary, with one-sided AUC 0.737 and Gaussian AUC 0.718. The median variance summary is weaker (0.713 one-sided), showing that the upper temporal tail contains useful information beyond the typical window. Line length is the strongest non-variance shape measure (0.684), while relative alpha power is the strongest spectral feature (0.670). The spike-rate features are individually modest: the best is \texttt{spike5} at 0.575. This does not make them useless; a feature can add information to a strong baseline even when its standalone AUC is limited.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.99\linewidth]{figures/notebooks/104_feature_families_cv/04_feature_family_rocs.pdf}
+    \caption{Notebook 104 one-sided out-of-fold ROC curves grouped by feature family. A feature whose observed epilepsy direction is lower is automatically sign-flipped using training data. The amplitude/shape family is generally strongest, while several spectral and spike-rate features provide weaker but potentially complementary signals.}
+    \label{fig:notebook104-family-rocs}
+\end{figure}
+
+\paragraph{Redundancy and complementarity.}
+A high AUC alone does not show that a feature adds new information. To assess redundancy, the notebook computes descriptive Pearson correlations with the reference \texttt{var|p95} over all recordings. The strongest alternatives are related amplitude summaries: \texttt{var|med} correlates at $+0.85$ and \texttt{linelen|p95} at $+0.76$. Their performance is therefore partly expected from their shared amplitude content. In contrast, the spike and shape features are less correlated with the reference: \texttt{spike5} has correlation $+0.33$, \texttt{complexity|med}$ has $+0.48$, and \texttt{kurtosis|med}$ has only $+0.10$. Spectral features show a mixture of relationships, including negative correlation for \texttt{rel\_alpha|p95} ($-0.33$) and \texttt{rel\_beta|med} ($-0.43$). These correlations are descriptive rather than leakage-free model estimates, but they provide a rational basis for selecting complementary candidates.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Representative correlations with the reference feature \texttt{var|p95}, alongside the corresponding best single-feature AUC.}
+    \label{tab:notebook104-correlation}
+    \begin{tabular}{lrr}
+        \toprule
+        Feature & Correlation & AUC \\
+        \midrule
+        \texttt{var|med} & +0.85 & 0.71 \\
+        \texttt{linelen|p95} & +0.76 & 0.68 \\
+        \texttt{slowfast|p95} & +0.56 & 0.65 \\
+        \texttt{mobility|med} & $-0.56$ & 0.64 \\
+        \texttt{complexity|med} & +0.48 & 0.64 \\
+        \texttt{rel\_beta|med} & $-0.43$ & 0.60 \\
+        \texttt{kurtosis|med} & +0.10 & 0.59 \\
+        \texttt{rel\_t69|med} & +0.04 & 0.58 \\
+        \texttt{spike5} & +0.33 & 0.60 \\
+        \texttt{spike9} & +0.24 & 0.56 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{A compact multifeature model.}
+The notebook was subsequently extended to evaluate a deliberately chosen set of candidate combinations rather than a single manually selected trio. Each candidate was fitted as a joint Gaussian model with covariance shrinkage, and its AUC was computed over the same ten repeated five-fold assignments. The candidates were then sorted by mean cross-validated AUC. The leading combination was \texttt{var|p95}, \texttt{rel\_theta|p95}, and \texttt{mobility|p95}, with AUC $=0.765\pm0.004$. It combines the strongest amplitude summary with a theta-band feature and a waveform-sharpness feature. The next two candidates were very close: adding \texttt{linelen|p95} instead of mobility gave $0.764\pm0.004$, while the four-feature version with both line length and relative alpha power gave $0.764\pm0.006$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Highest-ranking candidate feature combinations in the updated Notebook 104 analysis.}
+    \label{tab:notebook104-combinations}
+    \scriptsize
+    \begin{tabular}{clrr}
+        \toprule
+        Rank & Combination & Mean AUC & SD \\
+        \midrule
+        1 & \texttt{var|p95 + rel\_theta|p95 + mobility|p95} & 0.765 & 0.004 \\
+        2 & \texttt{var|p95 + rel\_theta|p95 + linelen|p95} & 0.764 & 0.004 \\
+        3 & \texttt{var|p95 + rel\_theta|p95 + linelen|p95 + rel\_alpha|p95} & 0.764 & 0.006 \\
+        4 & \texttt{var|p95 + rel\_theta|p95 + complexity|med} & 0.761 & 0.006 \\
+        5 & \texttt{var|p95 + rel\_alpha|med + kurtosis|med + rel\_t69|med} & 0.753 & 0.005 \\
+        6 & \texttt{var|p95 + mobility|p95 + linelen|p95} & 0.752 & 0.004 \\
+        7 & \texttt{var|p95 + rel\_alpha|p95 + linelen|p95} & 0.751 & 0.005 \\
+        8 & \texttt{var|p95 + mobility|p95} & 0.751 & 0.005 \\
+        9 & \texttt{var|p95 + rel\_alpha|p95 + mobility|p95} & 0.741 & 0.007 \\
+        10 & \texttt{var|p95 + rel\_theta|p95} & 0.740 & 0.006 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The best single feature remained \texttt{var|p95}, with one-sided AUC 0.737. Thus, the selected combination improves the mean ranking AUC by approximately 0.028, although the gain is based on choosing the winner after inspecting the same recordings. The three individual Gaussian AUCs were 0.737 for \texttt{var|p95}, 0.654 for \texttt{rel\_theta|p95}, and 0.653 for \texttt{mobility|p95}. This is a useful example of complementary features: the latter two are not strong standalone detectors, but they can improve the joint likelihood-ratio ranking when their covariance structure is modelled.
+
+The other high-performing combinations provide useful context rather than being interchangeable winners. Ranks 2--4 all retain \texttt{var|p95} and \texttt{rel\_theta|p95}, but replace or supplement the third feature with line length, relative alpha power, or Hjorth complexity; all remain within 0.004 AUC of the selected model. The compact pair \texttt{var|p95 + mobility|p95} reaches 0.751, showing that the improvement is not dependent on exactly three features. The four-feature candidate containing \texttt{rel\_alpha|p95} reaches 0.764, but its larger standard deviation (0.006 versus 0.004 for the selected model) does not justify the extra complexity. Conversely, the lower-ranked alpha--kurtosis--6--9~Hz combination reaches 0.753 and demonstrates that cross-family combinations can work even when individual spectral or shape features are modest. Overall, the results favour a stable three-feature compromise: the selected model is the highest-scoring candidate, while several closely related alternatives suggest that the broad signal is reproducible but the exact feature membership remains uncertain. The combination should therefore be regarded as a development result requiring confirmation with patient-grouped and independent data.
+
+\paragraph{Nested threshold evaluation.}
+A ranking AUC does not specify an operating point. For the newly selected combination, Notebook 104 used five outer folds. In each outer fold, the joint scorer was fitted on four training folds. The threshold $\eta$ was estimated from inner out-of-fold scores of only the healthy recordings in that training set, using the 90th percentile (target false-alarm probability $\alpha=0.10$). The held-out fold was then scored once. This nesting prevents the held-out recordings from determining either the model or its threshold.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Notebook 104 nested outer-fold results for the selected combination \texttt{var|p95 + rel\_theta|p95 + mobility|p95}.}
+    \label{tab:notebook104-threshold}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Fold & $\eta$ & $P_d$ & $P_{fa}$ & AUC \\
+        \midrule
+        1 & 0.773 & 0.30 & 0.05 & 0.76 \\
+        2 & 0.593 & 0.40 & 0.05 & 0.78 \\
+        3 & 1.008 & 0.40 & 0.05 & 0.78 \\
+        4 & 0.241 & 0.70 & 0.15 & 0.81 \\
+        5 & 0.386 & 0.40 & 0.16 & 0.72 \\
+        \midrule
+        Mean $\pm$ SD & --- & $0.44\pm0.14$ & $0.09\pm0.05$ & $0.77\pm0.03$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The pooled out-of-fold confusion matrix was
+\[
+\begin{bmatrix}
+90 & 9\\
+56 & 44
+\end{bmatrix},
+\]
+where rows are true healthy and epilepsy-diagnosis recordings and columns are predicted healthy and epilepsy-diagnosis recordings. The detector therefore identified 44 of 100 epilepsy-diagnosis recordings while producing 9 false positives among 99 healthy recordings in this pooled threshold evaluation. The fold-specific false-alarm rates ranged from 0.05 to 0.16, considerably more stable than the earlier combination, although the detection probability still varied from 0.30 to 0.70.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{figures/notebooks/104_feature_families_cv_combos/04_feature_family_validation_roc.pdf}
+    \caption{Pooled out-of-fold ROC curve for the selected Notebook 104 combination. The pooled AUC is 0.767.}
+    \label{fig:notebook104-validation-roc}
+\end{figure}
+
+\paragraph{Robustness checks.}
+Three additional checks clarify what the result depends on. First, for the variance reference feature, the duration-stratified out-of-fold AUC was 0.69 for recordings of 1,200--2,400~s (85 healthy and 56 epilepsy-diagnosis), 0.83 for 2,400--7,200~s (3 healthy and 10 epilepsy-diagnosis), and 0.69 for recordings longer than 7,200~s (4 healthy and 30 epilepsy-diagnosis). The middle-duration estimate is based on very few recordings and should not be treated as stable evidence of superior performance.
+
+Second, the temporal aggregation percentile was swept without changing the underlying window features. The results are shown in Table~\ref{tab:notebook104-percentile-sweep}. AUC increased progressively from p10 through p95 and then fell at p99. This gives a coherent interpretation of p95: it captures intermittent high-variance windows, whereas p99 becomes too sensitive to a small number of extreme windows. Removing windows more than eight times the recording's own median variance before computing p95 reduced AUC to 0.728, suggesting that the result is not explained solely by the most extreme outliers.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Cross-validated percentile sweep for the channel-median log-variance feature.}
+    \label{tab:notebook104-percentile-sweep}
+    \begin{tabular}{lrr}
+        \toprule
+        Temporal summary & AUC & Change from p95 \\
+        \midrule
+        p10 & 0.680 & $-0.057$ \\
+        p25 & 0.694 & $-0.043$ \\
+        p50 (median) & 0.713 & $-0.024$ \\
+        p75 & 0.729 & $-0.008$ \\
+        p90 & 0.732 & $-0.005$ \\
+        p95 & \textbf{0.737} & 0.000 \\
+        p99 & 0.704 & $-0.033$ \\
+        p95, trimmed at $8\times$ file median & 0.728 & $-0.009$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The p95 value is therefore the best of the tested temporal summaries, not merely a convenient default. Its advantage over the median is 0.024 AUC, while the decline at p99 indicates that using a more extreme percentile does not continue the improvement. The trimmed-p95 result is only slightly lower than ordinary p95, supporting the use of p95 as a robust upper-tail summary rather than as a proxy for one isolated artifact.
+
+Third, bootstrap resampling of the updated pooled out-of-fold scores gave AUC $=0.766$ with a 95\% recording-level bootstrap interval of $[0.695,0.833]$ from 2,000 resamples. This interval captures sampling variation across recordings but not variation due to the fold assignment or patient-level clustering. Consequently, the interval should not be read as a substitute for an independent test-set confidence interval.
+
+\paragraph{Conclusion from Notebook 104.}
+The updated feature-family experiment changes the interpretation of Notebook 104 in an important but controlled way. The most useful individual transparent signal remains a robust amplitude summary: channel-median variance followed by a temporal 95th percentile. However, the selected joint combination \texttt{var|p95 + rel\_theta|p95 + mobility|p95} improves the repeated cross-validated AUC from 0.737 for the best single feature to 0.765. Its pooled nested out-of-fold AUC is 0.767, with bootstrap interval $[0.695,0.833]$, and its operating-point result is $P_d=0.44\pm0.14$ at $P_{fa}=0.09\pm0.05$. This supports reporting the combination as the preferred development candidate, while retaining \texttt{var|p95} as the simplest baseline. The small differences among the top three combinations, and the fact that the winner was selected using the same recordings used for comparison, mean that the ranking should be confirmed on an independent test set before claiming a definitive best model.
+
+\subsection{Standard IFCN-criteria spike detector}
+
+Notebook 105 implements an interpretable spike detector based on the six criteria proposed by the International Federation of Clinical Neurophysiology (IFCN) for defining interictal epileptiform discharges. The clinical validation study is reported by Kural et al., ``Criteria for defining interictal epileptiform discharges in EEG: A clinical validation study,'' \emph{Neurology}, 2020, DOI: \href{https://www.neurology.org/doi/10.1212/WNL.0000000000009439}{10.1212/WNL.0000000000009439}. The study reported high specificity (greater than 95\%) and sensitivity of approximately 81--85\% for expert-assessed discharges. Those findings concern clinically reviewed EEG events; Notebook 105 is an exploratory automated approximation and should not be interpreted as a clinical implementation of the published criteria.
+
+\paragraph{The six IFCN criteria.}
+The reference framework describes an epileptiform discharge as a combination of properties rather than as a single amplitude threshold. The six properties are: (1) a sharp or spiky morphology, (2) duration different from the surrounding background, (3) an asymmetric waveform, (4) an after-going slow wave, (5) disruption of the background, and (6) a plausible voltage distribution across neighbouring electrodes. Notebook 105 converts these qualitative criteria into event-level numerical tests. An event is retained when it satisfies at least $k$ of the six criteria, and the recording-level feature is the logarithm of the resulting event rate per clean minute.
+
+\paragraph{Signal representation and candidate generation.}
+The notebook analyses 198 recordings, balanced between 99 healthy and 99 epilepsy-diagnosis recordings. This is one fewer epilepsy recording than the 199-recording feature notebooks for a specific quality-control reason: the epilepsy recording \texttt{SKCT379854.edf} contains only 93 usable two-second windows after the raw and bipolar artifact checks, below the required minimum of 150 clean windows. It is therefore skipped by the event-extraction routine. The separate two-second recording \texttt{SKDD211221.edf} had already been excluded during common preprocessing, so the IFCN notebooks contain $200-1-1=198$ recordings. The signal is divided into non-overlapping 2~s windows at 125~Hz. Before event detection, windows are rejected if at least two raw channels exceed 500~$\mu$V peak-to-peak, more than five channels are nearly flat (peak-to-peak below 5~$\mu$V), or any bipolar derivation exceeds 250~$\mu$V peak-to-peak. This bipolar limit is an additional conservative safeguard against electrode transients; it is a heuristic rather than a clinically validated threshold.
+
+Rather than detecting spikes directly in the raw referential channels, the notebook forms 14 longitudinal bipolar derivations:
+\begin{itemize}
+    \item F7--T3, T3--T5, T5--O1 and the corresponding right-sided chain F8--T4, T4--T6, T6--O2;
+    \item anterior--posterior chains F3--C3--P3--O1 and F4--C4--P4--O2;
+    \item the midline chain FZ--CZ--PZ.
+\end{itemize}
+Local maxima and minima are used to divide each derivation into successive half-waves. A candidate must have a minimum amplitude of twice the local background RMS and a mean slope of at least twice the local background slope. Candidates with total sharp-wave duration above 250~ms, candidates too close to the recording boundaries, and candidates in rejected windows are discarded. Candidates occurring within 32~ms on different derivations are clustered into one event, with the largest-amplitude candidate representing the event.
+
+\paragraph{Numerical implementation of the criteria.}
+For each candidate event, the five waveform measures are:
+\begin{enumerate}
+    \item sharpness: mean rise/fall slope divided by the local background slope;
+    \item duration difference: $|\log(D/(2D_{\mathrm{bg}}))|$, evaluated only for durations between 20 and 200~ms;
+    \item asymmetry: the larger of the rise and fall slopes divided by the smaller;
+    \item after-going slow wave: the maximum 80--400~ms post-peak deflection divided by the local slow background;
+    \item background disruption: the larger half-wave amplitude divided by the local background RMS.
+\end{enumerate}
+The sixth criterion is spatial. An event must be represented on between 2 and 12 of the 14 bipolar derivations. This is intended to reject isolated electrode activity while retaining a plausible scalp field. Two additional event filters are applied after clustering: dominant half-waves rising in fewer than three samples (8--16~ms) are treated as electrode-pop-like, and events for which all participating derivations share one electrode are rejected. The filters are label-independent and are applied to both groups.
+
+The artifact audit illustrates the effect of these decisions. Raw or bipolar window checks rejected 2.1\% of healthy windows and 6.3\% of epilepsy-diagnosis windows. The detector initially produced 1,320,643 candidate events; the short-rise and electrode-pop filters retained 524,257 events. Median events per clean minute changed from 367.4 to 154.9 in healthy recordings and from 354.4 to 141.0 in epilepsy-diagnosis recordings. Because the rejection rates differ between groups, the event-rate feature must be interpreted cautiously: the window policy itself may contribute to group separation.
+
+\paragraph{Training-only calibration and nested evaluation.}
+The five waveform thresholds $T_1,\ldots,T_5$ are calibrated from healthy training recordings. For a calibration parameter $P$, each threshold is chosen so that approximately a fraction $P$ of healthy training events exceeds the corresponding criterion threshold. The score for a recording is then
+\[
+    s_{P,k}=\operatorname{sign}(\Delta_{\mathrm{train}})\log\left(
+    \frac{N_{\geq k}}{M_{\mathrm{clean}}}+0.1\right),
+\]
+where $N_{\geq k}$ is the number of events satisfying at least $k$ criteria, $M_{\mathrm{clean}}$ is the number of clean minutes, and the sign is learned from the difference between epilepsy-diagnosis and healthy training scores. Both the direction and the alarm threshold are therefore estimated from training data.
+
+The exploratory grid uses $P\in\{0.05,0.10,0.20,0.30\}$ and $k\in\{2,3,4,5,6\}$. The displayed grid uses three repeats of stratified five-fold cross-validation. It is useful for understanding the detector, but it is not the headline unbiased estimate because the grid is inspected before selecting the final setting.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Notebook 105 exploratory IFCN grid. AUC is the mean repeated five-fold value; $P_d$ columns show detection probability at approximately the indicated false-alarm rate.}
+    \label{tab:notebook105-grid}
+    \scriptsize
+    \begin{tabular}{ccrrr}
+        \toprule
+        $P$ & $k$ & AUC & $P_d$ at $P_{fa}\approx0.05$ & $P_d$ at $P_{fa}\approx0.02$ \\
+        \midrule
+        0.05 & 2 & 0.48 & 0.07 & 0.06 \\
+        0.05 & 3 & 0.48 & 0.06 & 0.05 \\
+        0.05 & 4 & 0.45 & 0.05 & 0.03 \\
+        0.05 & 5 & 0.48 & 0.04 & 0.00 \\
+        0.05 & 6 & 0.51 & 0.00 & 0.00 \\
+        0.10 & 2 & 0.55 & 0.15 & 0.04 \\
+        0.10 & 3 & 0.48 & 0.04 & 0.03 \\
+        0.10 & 4 & 0.49 & 0.06 & 0.04 \\
+        0.10 & 5 & 0.45 & 0.05 & 0.02 \\
+        0.10 & 6 & 0.50 & 0.03 & 0.00 \\
+        0.20 & 2 & 0.58 & 0.19 & 0.07 \\
+        0.20 & 3 & 0.55 & 0.14 & 0.05 \\
+        0.20 & 4 & 0.51 & 0.07 & 0.04 \\
+        0.20 & 5 & 0.48 & 0.05 & 0.03 \\
+        0.20 & 6 & 0.46 & 0.03 & 0.02 \\
+        0.30 & 2 & 0.59 & 0.19 & 0.09 \\
+        0.30 & 3 & 0.57 & 0.21 & 0.06 \\
+        0.30 & 4 & 0.55 & 0.14 & 0.06 \\
+        0.30 & 5 & 0.50 & 0.07 & 0.04 \\
+        0.30 & 6 & 0.45 & 0.05 & 0.04 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The strongest exploratory setting was $P=0.30$, $k=2$, with AUC 0.59 and $P_d=0.19$ at approximately 5\% false alarms. Increasing $k$ generally reduced performance because requiring more simultaneous criteria produced a sparse and unstable event count. The result is also consistent with the clinical interpretation of the IFCN criteria: they are intended to be considered jointly by an expert, but an automated count of events meeting an arbitrary number of thresholded criteria need not reproduce expert judgement.
+
+\paragraph{Effect of event filters and individual criteria.}
+At the reference setting $P=0.10$, $k=4$, removing both event filters gave AUC 0.528. Keeping only the short-rise filter reduced it to 0.490, keeping only the electrode-pop filter gave 0.526, and applying both filters gave 0.494. Thus, the filters did not improve discrimination in this implementation. They substantially changed the number of events, but they did not produce a more informative recording-level score.
+
+The six individual criterion rates were also weak discriminators: criterion 1 AUC 0.58, criterion 2 AUC 0.60, criterion 3 AUC 0.60, criterion 4 AUC 0.58, criterion 5 AUC 0.56, and criterion 6 AUC 0.61. No single criterion is therefore sufficient for this dataset. In particular, criterion 6 should not be interpreted as a direct measure of a clinically plausible field: the notebook measures only the number of bipolar derivations showing a temporally coincident candidate.
+
+\paragraph{Nested cross-validation result.}
+The final evaluation uses an outer stratified five-fold split. Within each outer training set, two inner cross-validation repeats select $(P,k)$ by AUC. The alarm threshold is then set to the 95th percentile of inner out-of-fold scores from healthy training recordings, targeting approximately 5\% false alarms. The outer validation fold is used only once for the final score and decision.
+
+The inner procedure selected $k=2$ in every outer fold and selected $P=0.20$ once and $P=0.30$ four times. The outer-fold results were:
+\begin{table}[htbp]
+    \centering
+    \caption{Notebook 105 nested outer-fold performance for the standard IFCN-criteria detector.}
+    \label{tab:notebook105-nested}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Fold & Selected $P$ & $k$ & $P_d$ & $P_{fa}$ & AUC \\
+        \midrule
+        1 & 0.30 & 2 & 0.10 & 0.00 & 0.52 \\
+        2 & 0.20 & 2 & 0.30 & 0.10 & 0.54 \\
+        3 & 0.30 & 2 & 0.40 & 0.15 & 0.67 \\
+        4 & 0.30 & 2 & 0.25 & 0.10 & 0.57 \\
+        5 & 0.30 & 2 & 0.05 & 0.00 & 0.59 \\
+        \midrule
+        Mean $\pm$ SD & --- & --- & $0.22\pm0.13$ & $0.07\pm0.06$ & $0.58\pm0.05$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The pooled out-of-fold confusion matrix was
+\[
+\begin{bmatrix}
+92 & 7\\
+77 & 22
+\end{bmatrix},
+\]
+with rows representing true healthy and epilepsy-diagnosis recordings and columns representing predicted healthy and epilepsy-diagnosis recordings. The detector identified 22 of 99 epilepsy-diagnosis recordings and produced 7 false positives among 99 healthy recordings. The pooled AUC was 0.582, with a recording-level bootstrap 95\% interval of $[0.501,0.659]$ based on 2,000 resamples. The interval includes chance-level discrimination, so the nested result does not support the IFCN approximation as a reliable detector on this dataset.
+
+\paragraph{Interpretation and relation to the reference.}
+Notebook 105 is valuable as a transparent implementation study, not as evidence against the IFCN criteria themselves. The reference paper evaluated criteria using clinically reviewed interictal discharges, whereas this notebook first generates candidates from extrema in bipolar signals, estimates local backgrounds automatically, clusters candidates within 32~ms, and reduces all events to a recording-level rate. Each of these steps can remove clinically meaningful discharges or create non-physiological candidates. In addition, the published criteria are designed for expert assessment of morphology and field distribution, not for a fixed numerical rule in which every criterion receives equal weight.
+
+The practical conclusion is that the standard IFCN-inspired detector should not replace the variance and feature-family baselines in this project. Its nested AUC of 0.58 is below the Notebook 104 feature combination (0.767) and its bootstrap interval is wide. Nevertheless, the implementation establishes a useful auditable baseline: it makes the six clinical concepts explicit, separates candidate generation from criterion scoring, calibrates thresholds using healthy training data, and tests the full pipeline without a separate test set. Future work should use the verified patient-disjoint folds already established for this dataset, expert event annotations, clinically reviewed bipolar montages, and a validation design that preserves the published event-level meaning of the IFCN criteria.
+
+\subsection{Kalman filtering before IFCN spike detection}
+
+Notebook 117 follows naturally from the IFCN-inspired detector in Notebook 105. Notebook 105 searched for spike-like events directly in the cached 1--40~Hz EEG, but the candidate generator is sensitive to rapid fluctuations that may be measurement noise, muscle activity, or electrode transients. Notebook 117 therefore asks a focused question: can a simple Kalman filter suppress high-frequency noise before event detection while preserving the morphology needed by the six IFCN criteria? The experiment also evaluates whether any benefit is specific to the spike detector or whether it affects simpler deterministic features in the same direction.
+
+\paragraph{Processing order and leakage control.}
+The processing order is deliberately conservative. First, the raw signal is checked for contaminated two-second windows using the same raw-channel and bipolar peak-to-peak rules as Notebook 105. These masks are computed before filtering, so smoothing cannot make a bad window appear usable. Second, a filtered version of the signal is produced. Third, the IFCN candidate and event detector is applied to the clean portions of that filtered signal. This separation is important: the Kalman filter may be used to improve event morphology, but it is not allowed to hide artifacts during the quality-control step.
+
+The notebook evaluates three signal versions: the unfiltered raw baseline, a light Kalman filter with $Q/R=0.50$, and a medium filter with $Q/R=0.10$. The ratio $Q/R$ controls the balance between following new observations and trusting the slowly varying latent state. A larger ratio follows abrupt changes more closely; a smaller ratio produces stronger smoothing. The light setting was chosen to preserve sharp transients, whereas the medium setting was chosen to test whether additional noise suppression improves the stability of the detector. The filter is a scalar random-walk model applied independently to each of the 19 channels:
+\[
+    x_t=x_{t-1}+w_t,\qquad y_t=x_t+v_t,
+\]
+where $x_t$ is the latent EEG state and $y_t$ is the measured signal. Before filtering, each channel is normalized by its own standard deviation and restored to its original scale afterward.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/notebooks/117_kalman_ifcn_detector/vector/figure_01.pdf}
+    \caption{Kalman smoothing audit from Notebook 117. The light filter ($Q/R=0.50$) attenuates rapid fluctuations while retaining sharper transients more effectively than the medium filter ($Q/R=0.10$).}
+    \label{fig:notebook117-kalman-smoothing}
+\end{figure}
+
+\paragraph{IFCN event detection after filtering.}
+After filtering, Notebook 117 reuses the complete event pipeline from Notebook 105: 14 longitudinal bipolar derivations, extrema-based half-wave candidates, local amplitude and slope gates, 32~ms cross-channel event grouping, and rejection of very fast rises and electrode-pop-like spatial patterns. The five continuous waveform criteria and the spatial criterion are unchanged. For each signal version, the detector therefore measures the same clinical concepts, allowing the effect of filtering to be isolated.
+
+The event cache contained the same 198 recordings for all three signal versions: 99 healthy and 99 epilepsy-diagnosis recordings. The excluded epilepsy recording was \texttt{SKCT379854.edf}, which produced only 93 clean windows and failed the minimum-clean-window requirement. The raw signal produced 524,257 filtered events. The light Kalman version produced 521,875, almost the same number, whereas the medium version produced 444,869. Thus, moderate smoothing removes or merges substantially more candidate events; this is not automatically beneficial because a useful sharp transient may also be attenuated.
+
+\paragraph{Cross-validation design.}
+All three versions were evaluated using stratified five-fold cross-validation over the complete set of recordings. There was no separate validation or held-out test split. In every outer fold, the five IFCN waveform thresholds, score direction, and alarm threshold were estimated from training data only. The calibration parameters $P\in\{0.05,0.10,0.20,0.30\}$ and $k\in\{2,3,4,5,6\}$ were selected by inner cross-validation within the outer training fold. The final alarm threshold was the 95th percentile of inner out-of-fold healthy scores, targeting approximately 5\% false alarms. Consequently, the comparison between raw and filtered signals is out-of-fold rather than a fit-and-evaluate comparison on the same recordings.
+
+\paragraph{IFCN grid and nested results.}
+The raw baseline again performed best among the three signal versions. Its best exploratory grid setting was $(P,k)=(0.30,2)$ with AUC 0.593. The light filter improved the best grid result only marginally at some settings but did not produce a better nested detector. The medium filter was particularly weak when the inner procedure selected a strict setting, because requiring six criteria after smoothing left too few qualifying events.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Notebook 117 nested comparison of the IFCN detector before and after Kalman filtering.}
+    \label{tab:notebook117-ifcn}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Signal version & $Q/R$ & AUC & $P_d$ at $P_{fa}\approx0.05$ & Most frequent $(P,k)$ \\
+        \midrule
+        Raw & --- & $0.589\pm0.005$ & 0.20 (Pfa 0.06) & (0.30,2) \\
+        Kalman light & 0.50 & $0.537\pm0.022$ & 0.17 (Pfa 0.06) & (0.30,2) \\
+        Kalman medium & 0.10 & $0.513\pm0.024$ & 0.03 (Pfa 0.03) & (0.05,6) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The nested result shows that filtering did not improve the IFCN detector. Relative to raw input, the light filter reduced AUC by approximately 0.052 and the medium filter reduced it by approximately 0.076. The light filter retained nearly the same event count as raw input, so the decline is not explained only by deleting events; the altered waveform measurements and criterion thresholds also changed which events satisfied the six-criterion rule. The medium filter reduced both the event count and the discriminative information. In this dataset, the raw signal is therefore the better input for the IFCN event detector.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\linewidth]{figures/notebooks/117_kalman_ifcn_detector/vector/figure_02.pdf}
+    \caption{Notebook 117 out-of-fold comparison. The left panel compares the nested IFCN detector; the right panel compares the robust deterministic feature combination.}
+    \label{fig:notebook117-comparison}
+\end{figure}
+
+\paragraph{Effect on deterministic features.}
+The experiment also separates the question ``does filtering improve the signal representation?'' from the question ``does filtering improve the IFCN event rules?'' Three deterministic features were evaluated on the same recordings: the 95th percentile of channel-median variance, median slow-to-fast spectral power ratio, and 95th-percentile line length. A robust combination of these three features was also evaluated.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Notebook 117 deterministic feature comparison under five-fold cross-validation.}
+    \label{tab:notebook117-deterministic}
+    \begin{tabular}{lrrr}
+        \toprule
+        Feature & Raw & Kalman light & Kalman medium \\
+        \midrule
+        \texttt{var\_p95} & 0.738 & 0.737 & 0.741 \\
+        \texttt{slowfast\_med} & 0.624 & 0.621 & 0.616 \\
+        \texttt{line\_p95} & 0.671 & 0.667 & 0.685 \\
+        \texttt{var + slowfast + line} & 0.758 & 0.747 & 0.748 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Filtering had little effect on the single variance feature: the medium filter increased its AUC slightly from 0.738 to 0.741. However, the robust three-feature combination was strongest on the raw signal, with AUC 0.758, and declined to 0.747 and 0.748 after light and medium filtering. This contrast is informative. Kalman smoothing can make a waveform look visually cleaner without improving the class information used by a recording-level detector. For the combined feature model, the raw signal preserved the most useful mixture of amplitude, spectral balance, and line-length information.
+
+\paragraph{Qualitative interpretation and conclusion.}
+Notebook 117 provides a logically controlled transition from the standard IFCN detector to a filtered version: artifact rejection remains raw-signal based, filtering is applied before candidate extraction, and all model choices are nested inside cross-validation. The result is negative but useful. Neither light nor medium Kalman filtering improved the six-criterion spike detector, and both reduced its nested AUC relative to raw input. The deterministic features were more robust, but their best combination also remained on the raw signal.
+
+The appropriate conclusion is not that Kalman filtering is universally unsuitable for EEG. The scalar random-walk filter was selected for simplicity and was applied independently to each channel; a different state model, frequency-aware filter, forward--backward implementation, or event-specific denoising strategy could behave differently. Rather, under the present signal representation, artifact policy, event rules, and recording-level labels, smoothing before spike detection removes useful high-frequency morphology faster than it removes misleading noise. Notebook 117 therefore establishes the raw IFCN detector as the correct baseline for subsequent improvements, while motivating future work on event candidate generation and filters designed specifically to preserve interictal spike morphology.
+
+\subsection{Unified comparison of spectral and hybrid detectors (Notebook 106)}
+
+Notebook 106 consolidates the spectral and hybrid experiments developed in Notebooks 06--10 into one controlled comparison. This transition is important because the earlier notebooks used different feature sets, scoring rules, and evaluation details. Notebook 106 places them on the same 10-repeat stratified five-fold cross-validation framework used in Notebook 104. The goal is not to detect an individual seizure or to identify a clinically reviewed interictal discharge. Instead, it asks whether recording-level background EEG features distinguish epilepsy-diagnosis recordings from healthy-control recordings.
+
+\paragraph{Why a unified experiment was needed.}
+The five component approaches represent a progression in modelling complexity. Notebook 06 uses a small rule-count detector based on three bipolar spectral rules. Notebook 07 replaces the binary rule count with a continuous robust deviation score. Notebook 08 asks whether regional spectral markers are more informative than global averages. Notebook 09 combines regional spectral markers with the amplitude, spectral-ratio, and spike-rate features from Notebook 104. Notebook 10 adds absolute power and spectral-shape descriptors, including the aperiodic exponent and alpha-peak characteristics. By extracting all features once and evaluating every detector on the same recordings and fold assignments, Notebook 106 makes the performance differences easier to interpret.
+
+\paragraph{Feature families and preprocessing.}
+The common preprocessing uses 125~Hz data divided into non-overlapping 2~s windows. Windows with extreme peak-to-peak amplitude or excessive flatness are rejected. The first family uses Welch spectra from 14 longitudinal bipolar derivations and summarizes relative delta, theta, alpha, beta, and gamma power, theta/alpha and related ratios, spectral entropy, alpha peak frequency, and aperiodic slope. The second family reuses the clean-window features from Notebook 104: variance, line length, Hjorth quantities, relative band powers, slow/fast power ratio, and matched-filter spike rates. The third family uses absolute clean-window power and spectral-shape features from Notebook 10, including total power, regional alpha and theta power, aperiodic offset and exponent, alpha peak, spectral edge frequencies, mean frequency, and entropy.
+
+All model parameters are fit within the training folds. Healthy-training medians and robust scales, rule percentiles, Gaussian means and covariances, score directions, and decision thresholds are never estimated from the validation fold. The decision threshold for continuous scores is calibrated from inner out-of-fold healthy scores at a nominal $10\%$ false-alarm target. The analysis contains 199 recordings: 99 healthy and 100 epilepsy-diagnosis recordings.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/notebooks/106_combined_06_to_10_cv5/vector/figure_01.pdf}
+    \caption{Descriptive group-average PSD overview from Notebook 106. The plot shows median log-power and interquartile ranges, followed by the epilepsy-diagnosis minus healthy difference. It is descriptive and is not used to fit the detectors.}
+    \label{fig:notebook106-psd-overview}
+\end{figure}
+
+\paragraph{From binary rules to continuous spectral scores.}
+The Notebook 06 rule-count detector triggers three rules: high theta/alpha ratio, high relative theta power, and low relative alpha power. A recording receives an integer score equal to the number of rules triggered, and at least two rules are required for an alarm. This simple detector obtained a repeated-CV AUC of $0.650\pm0.006$ and a pooled out-of-fold AUC of 0.651. Its mean detection probability was 0.21 at a mean false-alarm rate of 0.05.
+
+Notebook 07 preserves the same three global features but replaces the coarse integer score with a mean signed robust deviation from the healthy training distribution. Each feature is centered at the healthy median and scaled by $\mathrm{IQR}/1.349$. This retains ranking information that is lost when all recordings are reduced to scores of 0, 1, 2, or 3. The continuous detector improved the repeated-CV AUC to $0.672\pm0.003$ and the pooled AUC to 0.673, with mean $P_d=0.30$ and $P_{fa}=0.06$.
+
+Notebook 08 then focuses on three regional markers: temporal alpha peak frequency, frontal-anterior aperiodic slope, and temporal theta/alpha ratio. Its repeated-CV AUC was $0.669\pm0.002$ and pooled AUC was 0.669. The similar performance of Notebooks 07 and 08 suggests that regionalization captures useful information but does not, by itself, provide a decisive improvement over the global spectral representation.
+
+\paragraph{Hybrid and absolute spectral-shape models.}
+Notebook 09 combines the three Notebook 104 features \texttt{var|p95}, \texttt{slowfast|med}, and \texttt{spike7} with the three regional features from Notebook 08. A shrunk multivariate Gaussian likelihood-ratio model is used so that correlations between features are represented without requiring an unconstrained covariance estimate. The six-feature hybrid reached repeated-CV AUC $0.732\pm0.009$ and pooled AUC 0.718, with mean $P_d=0.44$ and $P_{fa}=0.10$.
+
+Notebook 10 tests whether absolute power and spectral shape add information beyond the total-power baseline \texttt{total|p95}. Pair screening showed that the strongest addition was the aperiodic exponent, which produced a two-feature AUC of 0.757. The selected three-feature model, \texttt{total|p95 + exponent + alpha\_peak}, reached repeated-CV AUC $0.751\pm0.009$ and pooled AUC 0.758. Its mean operating-point values were $P_d=0.44\pm0.07$ and $P_{fa}=0.09\pm0.05$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Unified Notebook 106 comparison of the five spectral and hybrid detectors.}
+    \label{tab:notebook106-comparison}
+    \scriptsize
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Detector & CV AUC & Pooled AUC & Bootstrap 95\% CI & Mean $P_d$ & Mean $P_{fa}$ \\
+        \midrule
+        NB06 rule count & $0.650\pm0.006$ & 0.651 & [0.591, 0.708] & 0.21 & 0.05 \\
+        NB07 global deviation & $0.672\pm0.003$ & 0.673 & [0.596, 0.747] & 0.30 & 0.06 \\
+        NB08 regional deviation & $0.669\pm0.002$ & 0.669 & [0.592, 0.745] & 0.32 & 0.09 \\
+        NB09 hybrid MVN & $0.732\pm0.009$ & 0.718 & [0.644, 0.786] & 0.44 & 0.10 \\
+        NB10 PSD+shape MVN & $0.751\pm0.009$ & 0.758 & [0.688, 0.824] & 0.44 & 0.09 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/notebooks/106_combined_06_to_10_cv5/vector/figure_03.pdf}
+    \caption{Pooled out-of-fold ROC comparison for the five unified Notebook 106 detectors.}
+    \label{fig:notebook106-roc-comparison}
+\end{figure}
+
+\paragraph{Interpretation of the comparison.}
+The results show three distinct lessons. First, changing only the scoring representation matters: the continuous robust deviation model is better than the binary rule count because it preserves the magnitude of each recording's deviation from the healthy reference. Second, regional spectral summaries alone are useful but do not outperform the global spectral model. Third, the largest improvement occurs when amplitude-sensitive features are combined with spectral or regional shape information. The NB09 and NB10 models both substantially exceed the rule-based baselines, indicating that overall signal magnitude and spectral shape carry complementary information.
+
+The NB10 model is the strongest of the five consolidated detectors by both repeated-CV and pooled AUC. Its pooled AUC of 0.758 is close to, but slightly below, the best Notebook 104 feature-family combination. The difference should not be overinterpreted: the bootstrap intervals overlap considerably, and the datasets and feature-selection histories are not identical across notebooks. The comparison supports the use of absolute power and spectral-shape features as promising additions, but it does not establish a definitive final detector.
+
+\paragraph{Limitations and conclusion.}
+Notebook 106 evaluates diagnosis-associated background differences, not seizure onset and not individual IED detection. The folds are split by recording rather than patient, so repeated recordings from one patient could make the estimates optimistic. Recording duration, sleep or vigilance state, medication, electrode quality, and amplitude differences may also influence the spectral features. In addition, differences smaller than approximately 0.03 AUC should be treated cautiously when bootstrap intervals overlap.
+
+The coherent progression from Notebook 06 to Notebook 10 is therefore: binary spectral rules provide an interpretable baseline; continuous robust scoring improves the use of the same spectral evidence; regional features test anatomical specificity; hybrid models add complementary amplitude and spike information; and absolute PSD plus spectral shape gives the strongest consolidated result. Notebook 106 establishes NB10 \texttt{total|p95 + exponent + alpha\_peak} as the best candidate within this comparison, while retaining the simpler NB06 and NB07 models as transparent reference baselines.
+
+\subsection{Entropy features: independent structure or another amplitude proxy?}
+
+Notebook 112 investigates whether entropy provides information beyond the variance-based baseline. The question is important because the word ``entropy'' can describe several different quantities. An entropy computed from fixed amplitude bins can simply measure signal spread, whereas permutation or spectral entropy can describe waveform regularity and spectral concentration. The notebook therefore separates amplitude-dependent entropy from amplitude-invariant entropy and explicitly tests whether the apparent discrimination remains after the effect of \texttt{var|p95} is removed.
+
+\paragraph{Entropy definitions.}
+Each recording is divided into clean, non-overlapping 2~s windows. Entropy is calculated for every channel and window, reduced by the median across channels, and then summarized across time using the median, the 5th percentile (p05), or the 95th percentile (p95). The tested quantities are:
+
+\begin{itemize}
+    \item \texttt{shannon\_amp}: Shannon entropy of a fixed 2~\textmu V amplitude histogram. It increases when the signal spreads over more amplitude bins and is therefore amplitude-dependent.
+    \item \texttt{amp\_scaled}: entropy of the amplitude histogram after each window is z-scored. This measures the shape of the amplitude distribution independently of its absolute scale.
+    \item \texttt{perm\_d1}, \texttt{perm\_d2}, and \texttt{perm\_d4}: normalized permutation entropy of three-sample ordinal patterns at delays of 1, 2, and 4 samples. These measure local temporal regularity at different time scales.
+    \item \texttt{spec}: entropy of the normalized 1--30~Hz power spectrum, measuring whether power is concentrated in a narrow frequency range or distributed broadly.
+    \item \texttt{band}: entropy of relative delta, theta, alpha, and beta power, measuring balance across canonical EEG bands.
+\end{itemize}
+
+A short simulation confirms the distinction. When noise amplitude is changed from standard deviation 5 to 10 to 20, \texttt{shannon\_amp} increases from 3.311 to 4.264 to 5.172 bits, while the amplitude-scaled, permutation, spectral, and band entropies remain unchanged. Adding a 10~Hz rhythm lowers spectral entropy from 0.777 to 0.372 and band entropy from 0.935 to 0.291. Thus, entropy can detect regularity and spectral concentration, but only some entropy definitions are independent of amplitude.
+
+\paragraph{Evaluation protocol.}
+The experiment contains 199 recordings: 99 healthy and 100 epilepsy-diagnosis recordings. All features are evaluated using ten repeated stratified five-fold cross-validation over the complete dataset. There is no separate test or validation split. Means, covariances, amplitude-regression slopes, score directions, and healthy-only thresholds are estimated inside the training folds. The outer evaluation uses an inner out-of-fold healthy threshold with a nominal 10\% false-alarm target. Since the manifest has one recording for each of 200 unique patients and the excluded short recording is also unique, the 199 usable recordings remain patient-disjoint across the recording-level folds.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/notebooks/112_entropy_features_cv5/vector/figure_01.pdf}
+    \caption{One-sided out-of-fold ROC curves grouped by entropy family. The amplitude-based reference family is compared with amplitude-free median and tail summaries.}
+    \label{fig:notebook112-entropy-families}
+\end{figure}
+
+\paragraph{Are the individual entropy features independent of variance?}
+Table~\ref{tab:notebook112-individual} shows that fixed-bin Shannon entropy is essentially another amplitude measurement. Its correlation with \texttt{var|p95} is $+0.99$, its one-sided AUC is 0.732, and its AUC falls to 0.511 after the linear amplitude effect is removed. The median fixed-bin entropy behaves similarly. It would therefore be misleading to describe \texttt{shannon\_amp} as an independent nonlinear-complexity feature.
+
+The scale-invariant and ordinal measures behave differently. The strongest amplitude-free single feature by raw one-sided AUC is \texttt{amp\_scaled|med} at 0.676. However, the strongest residual after amplitude adjustment is \texttt{spec|p05}, with AUC 0.657, followed by \texttt{band|p05} at 0.620 and \texttt{perm\_d4|p05} at 0.616. The negative correlations of many amplitude-free features with variance show that they are not simply redundant copies of high amplitude. Their p05 advantage suggests that brief episodes of unusually regular or spectrally concentrated activity may be more informative than the typical window.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Individual entropy features, ordered approximately by single-feature discrimination. ``Residual AUC'' is measured after removing the feature's linear dependence on \texttt{var|p95} using healthy training recordings only.}
+    \label{tab:notebook112-individual}
+    \scriptsize
+    \begin{tabular}{lrrrr}
+        \toprule
+        Feature & Gaussian AUC & One-sided AUC & Corr. with var|p95 & Residual AUC \\
+        \midrule
+        \texttt{var|p95} & 0.718 & 0.737 & +1.00 & --- \\
+        \texttt{shannon\_amp|p95} & 0.716 & 0.732 & +0.99 & 0.511 \\
+        \texttt{var|med} & 0.675 & 0.713 & +0.85 & 0.557 \\
+        \texttt{shannon\_amp|med} & 0.677 & 0.707 & +0.84 & 0.538 \\
+        \texttt{amp\_scaled|med} & 0.688 & 0.676 & -0.63 & 0.579 \\
+        \texttt{perm\_d4|p05} & 0.661 & 0.687 & -0.68 & 0.616 \\
+        \texttt{amp\_scaled|p95} & 0.679 & 0.668 & -0.59 & 0.570 \\
+        \texttt{perm\_d4|med} & 0.664 & 0.670 & -0.62 & 0.582 \\
+        \texttt{spec|p05} & 0.590 & 0.565 & -0.51 & 0.657 \\
+        \texttt{band|p05} & 0.558 & 0.583 & -0.53 & 0.620 \\
+        \texttt{spec|p95} & 0.607 & 0.580 & -0.51 & 0.465 \\
+        \texttt{perm\_d1|med} & 0.613 & 0.533 & -0.39 & 0.550 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The residual analysis is the key control experiment. It shows that the good performance of \texttt{shannon\_amp|p95} is almost entirely explained by amplitude, while spectral and permutation entropies retain some group separation after amplitude adjustment. They are therefore not merely the same feature as variance, although their standalone discrimination is weaker and more variable.
+
+\paragraph{Do entropy features improve the amplitude baseline?}
+The next step pairs \texttt{var|p95} with each amplitude-free entropy using a shrunk joint Gaussian model. The best partner is \texttt{spec|p05}, giving AUC $0.752\pm0.004$ compared with 0.737 for the one-sided variance baseline and 0.718 for the one-dimensional Gaussian variance model. The gain over the one-sided baseline is only 0.015, so it should be treated as suggestive rather than conclusive. The second-best pair, \texttt{var|p95 + spec|p95}, reaches $0.745\pm0.004$; the remaining pairs are at or below the variance baseline.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Best amplitude--entropy pairs from ten repeated five-fold cross-validation.}
+    \label{tab:notebook112-pairs}
+    \begin{tabular}{lrrr}
+        \toprule
+        Pair & Mean AUC & SD & Gain vs var|p95 \\
+        \midrule
+        \texttt{var|p95 + spec|p05} & 0.752 & 0.004 & +0.015 \\
+        \texttt{var|p95 + spec|p95} & 0.745 & 0.004 & +0.008 \\
+        \texttt{var|p95 + amp\_scaled|p05} & 0.736 & 0.006 & -0.001 \\
+        \texttt{var|p95 + perm\_d4|med} & 0.734 & 0.011 & -0.003 \\
+        \texttt{var|p95 + band|p05} & 0.730 & 0.005 & -0.007 \\
+        \texttt{var|p95 + amp\_scaled|med} & 0.730 & 0.007 & -0.007 \\
+        \texttt{var|p95 + perm\_d4|p05} & 0.728 & 0.007 & -0.009 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+For the final outer-fold comparison, a compact three-feature model was also tested: \texttt{var|p95 + spec|p05 + perm\_d4|p05}. The pooled results are shown in Table~\ref{tab:notebook112-detectors}. Its pooled AUC was 0.762 with bootstrap interval $[0.691,0.831]$, compared with 0.737 and $[0.665,0.809]$ for variance alone. The intervals overlap substantially, so the apparent improvement is promising but not statistically decisive.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Outer five-fold evaluation of the entropy detectors.}
+    \label{tab:notebook112-detectors}
+    \scriptsize
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Detector & CV AUC & Pooled AUC & Bootstrap 95\% CI & $P_d$ & $P_{fa}$ \\
+        \midrule
+        \texttt{var|p95} & 0.737 & 0.737 & [0.665, 0.809] & 0.42 & 0.11 \\
+        \texttt{amp\_scaled|med} & 0.676 & 0.676 & [0.599, 0.750] & 0.40 & 0.10 \\
+        \texttt{var|p95 + spec|p05} & 0.752 & 0.755 & [0.681, 0.823] & 0.45 & 0.09 \\
+        \texttt{var|p95 + spec|p05 + perm\_d4|p05} & 0.754 & 0.762 & [0.691, 0.831] & 0.44 & 0.09 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/notebooks/112_entropy_features_cv5/vector/figure_02.pdf}
+    \caption{Pooled out-of-fold ROC comparison for the variance baseline, the best amplitude-free entropy, the best amplitude--entropy pair, and the compact three-feature model.}
+    \label{fig:notebook112-pooled-roc}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/notebooks/112_entropy_features_cv5/vector/figure_03.pdf}
+    \caption{Individual pooled ROC panels for the four Notebook 112 detectors.}
+    \label{fig:notebook112-roc-panels}
+\end{figure}
+
+\paragraph{Conclusion: better, or mostly the same as variance?}
+Notebook 112 gives a nuanced answer. Fixed-bin Shannon entropy is essentially the same information as variance: it is highly correlated with \texttt{var|p95} and collapses to chance after amplitude adjustment. It should not be retained as an additional feature merely because it is called entropy. In contrast, amplitude-scaled, spectral, and permutation entropies measure waveform regularity or spectral concentration and retain some independent information. The strongest evidence is the residual performance of \texttt{spec|p05} and the small gain obtained when it is paired with \texttt{var|p95}.
+
+Nevertheless, entropy does not clearly replace the variance baseline. The best compact entropy combination improves pooled AUC from 0.737 to 0.762, but its confidence interval overlaps the baseline and the gain is only about 0.025. The appropriate conclusion is that entropy provides a plausible secondary signal, especially in low-entropy episodes, rather than a fundamentally different or decisively superior detector. For the current report, \texttt{var|p95} remains the simple baseline; \texttt{var|p95 + spec|p05 + perm\_d4|p05} is a promising exploratory extension that requires patient-grouped and independent validation.
+
+\subsection{Burst breadth, synchrony, and temporal persistence (Notebook 113)}
+
+Notebook 113 extends the earlier amplitude and spectral analyses by asking a more physiological question: are the abnormal patterns distributed across many channels and sustained over time, or are they mainly isolated, short-lived changes in signal amplitude? It combines three related experiments. Step 13 measures burstiness in individual bipolar channels. Step 14 measures spatial breadth, requiring several channels to change simultaneously. Step 15 adds continuous synchrony, temporal persistence, and spectral burst measures. Together, these experiments test whether ``more channels'' and ``more persistence'' provide information beyond the variance baseline.
+
+\paragraph{Signal representation and intuition.}
+The recordings are sampled at 125~Hz and divided into 256-sample windows, approximately 2.05~s long. The power-of-two window length makes the hand-written orthonormal Daubechies-4 wavelet decomposition convenient. Fourteen longitudinal bipolar derivations are used, excluding FP1 and FP2 so that dominant eye-blink activity does not control the result. The wavelet detail levels cover approximately 3.9--31~Hz, including much of the sharp and rhythmic EEG activity of interest.
+
+Three window-level measures are calculated for each bipolar channel: line length, wavelet-detail energy, and a multi-scale triangular matched-filter score. Each measure is robustly z-scored within a channel using that recording's own clean windows. This within-recording normalization removes differences in absolute amplitude and asks whether a window is unusually burst-like relative to the same recording's background. The cost is that a large global amplitude difference can be intentionally removed. For comparison, Notebook 113 retains an amplitude feature, the 95th percentile of channel-median window variance, denoted \texttt{amp}.
+
+The distinction between the three steps is intuitive:
+\begin{enumerate}
+    \item Step 13 asks whether any one channel has an unusually large burst. This is sensitive, but isolated electrode or movement artifacts can also trigger it.
+    \item Step 14 asks whether the burst is spatially broad. Requiring at least five of fourteen bipolar channels to exceed $z=4$ should suppress isolated-channel artifacts, but it may also miss focal epileptiform activity.
+    \item Step 15 asks whether broad activity is synchronized across windows or accompanied by spectral bursts. Synchrony and persistence are plausible physiological signals, while frontal theta and global delta p95 summarize slow-wave burst energy without requiring a machine-learning model.
+\end{enumerate}
+
+A wavelet sanity check supports the implementation: the decomposition retained an energy ratio of 0.999, and a 12~Hz sine wave placed 84\% of its energy in detail level 3, as expected. The analysis used 199 recordings, comprising 99 healthy and 100 epilepsy-diagnosis recordings, with no separate validation or test set.
+
+\paragraph{Cross-validation and fold-safe calibration.}
+All experiments use ten repeats of stratified five-fold cross-validation over all recordings. Healthy percentiles, robust medians and IQR scales, Gaussian parameters, score directions, and outer decision thresholds are estimated inside the training folds. Step 13 and Step 14 use a healthy-percentile OR score: a validation recording is scored by the largest healthy percentile reached by any component. Step 15 uses a clipped robust sum: each component contributes only when it exceeds the healthy median, preventing ordinary values from cancelling an abnormal component. The outer threshold is calibrated from inner out-of-fold healthy scores at a nominal 10\% false-alarm level.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\linewidth]{figures/notebooks/113_combined_13_to_15_cv5/vector/figure_01.pdf}
+    \caption{Descriptive spatial-breadth profiles. The curves show the percentage of clean windows in which at least $N$ bipolar channels exceed $z=4$ for line length and wavelet energy. Shaded regions show the 10th--90th percentile range across recordings.}
+    \label{fig:notebook113-breadth}
+\end{figure}
+
+\paragraph{Step 13: single-channel burst-rate OR rule.}
+The Step 13 detector combines wavelet burst rate, matched-filter burst rate, and amplitude using an OR rule. This means that a recording can score highly if any one component is unusually large relative to healthy training recordings. The detector achieved repeated-CV AUC $0.668\pm0.003$ and pooled AUC 0.670. Its mean operating point was $P_d=0.31\pm0.15$ and $P_{fa}=0.09\pm0.07$; at a pooled false-alarm rate no greater than 5\%, the detection probability was only 0.18. Thus, burstiness alone is weaker than the variance and spectral-burst baselines.
+
+This result is informative rather than surprising. Because the z-score is computed within each recording, Step 13 discards much of the between-recording amplitude information that helped \texttt{var|p95}. A single-channel burst can also be caused by a localized artifact. The OR rule increases sensitivity to any abnormal-looking component, but it does not require the components to agree spatially or physiologically.
+
+\paragraph{Step 14: spatial breadth.}
+The standalone breadth feature \texttt{wav\_b5}, defined as the fraction of windows in which at least five channels simultaneously exceed $z=4$, performed at chance: repeated-CV AUC $0.502\pm0.000$ and pooled AUC 0.502. Its pooled bootstrap interval was $[0.428,0.574]$. The low-false-alarm detection probability was 0.09 at 5\% false alarms. In other words, widespread wavelet bursts were not common or stable enough across all epilepsy-diagnosis recordings to provide a useful standalone classifier.
+
+However, combining breadth with amplitude using an OR rule improved the pooled AUC to 0.718, with bootstrap interval $[0.643,0.789]$. The mean detection probability was 0.38 at a mean false-alarm rate of 0.09, and the pooled detection probability at 5\% false alarms was 0.26. This improvement should not be interpreted as evidence that breadth itself is a strong replacement for variance. Rather, amplitude carries most of the stable group-level signal, while breadth provides an additional route to a positive score for some recordings.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Step 13 and Step 14 detector results under the unified Notebook 113 protocol.}
+    \label{tab:notebook113-step13-14}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Detector & CV AUC & Pooled AUC & Bootstrap 95\% CI & $P_d$ & $P_{fa}$ \\
+        \midrule
+        Step 13 burst OR rule & $0.668\pm0.003$ & 0.670 & [0.595,0.745] & 0.31 & 0.09 \\
+        Step 14 breadth5 alone & $0.502\pm0.000$ & 0.502 & [0.428,0.574] & 0.17 & 0.11 \\
+        Step 14 breadth5 OR amplitude & $0.714\pm0.005$ & 0.718 & [0.643,0.789] & 0.38 & 0.09 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Step 15: synchrony, persistence, and spectral bursts.}
+Step 15 evaluates seven transparent robust-sum candidates. The synchrony score averages the largest three, five, or eight positive wavelet z-scores in each window. Persistence measures the fraction of consecutive windows exceeding the synchrony threshold, while maximum run records the longest consecutive sequence. These features are intended to distinguish a coordinated, sustained event from an isolated transient.
+
+The results do not support synchrony or persistence as the primary discriminator. The synchrony-plus-persistence candidate reached AUC $0.605\pm0.004$ and pooled AUC 0.607, with bootstrap interval $[0.527,0.682]$. The broader multi-view candidate was even weaker, with repeated-CV AUC 0.572. These low scores suggest that widespread or persistent within-recording bursts are not consistently associated with the diagnosis label in the available recordings. They may be clinically meaningful in selected segments without being reliable recording-level features.
+
+The strongest Step 15 candidates were instead the amplitude-preserving spectral-burst scores. The \texttt{spectral\_burst} score is
+\[
+    S_{\mathrm{spectral}} = z_{\mathrm{theta\_front\_p95}} + 0.5z_{\mathrm{delta\_p95}},
+\]
+where the robust z-scores are calibrated against healthy training recordings and clipped below zero. It achieved repeated-CV AUC $0.763\pm0.003$, pooled AUC 0.763, and bootstrap interval $[0.694,0.828]$. Its mean detection probability was 0.48 at a mean false-alarm rate of 0.10, and the pooled detection probability at 5\% false alarms was 0.40. This is substantially stronger than the synchrony-based scores and close to the best feature-family models.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Step 15 robust-sum candidates. The candidate screening uses ten repeated five-fold cross-validation; the final selected candidates were then evaluated with the full outer-fold procedure.}
+    \label{tab:notebook113-step15-candidates}
+    \begin{tabular}{lrr}
+        \toprule
+        Candidate & Mean CV AUC & $P_d$ at $P_{fa}\leq5\%$ \\
+        \midrule
+        Spectral plus breadth & $0.769\pm0.003$ & 0.44 \\
+        Spectral burst & $0.763\pm0.003$ & 0.40 \\
+        Amplitude only & $0.732\pm0.004$ & 0.33 \\
+        Breadth5 & $0.633\pm0.006$ & 0.14 \\
+        Synchrony & $0.624\pm0.004$ & 0.18 \\
+        Synchrony plus persistence & $0.605\pm0.004$ & 0.14 \\
+        Multi-view sum & $0.572\pm0.004$ & 0.15 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The screening winner, spectral plus breadth, is only a candidate comparison and was not the same as the fully evaluated spectral-burst model. Its AUC advantage over spectral burst is 0.006, below the approximately 0.03 difference that should be treated as meaningful without independent validation. The conservative conclusion is therefore that the spectral-burst family is robustly promising, while the incremental value of adding breadth remains uncertain.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/notebooks/113_combined_13_to_15_cv5/vector/figure_02.pdf}
+    \caption{Single-feature ROC curves grouped by the three stages of Notebook 113: single-channel burst rates, spatial breadth, and synchrony/persistence or spectral-burst features.}
+    \label{fig:notebook113-families}
+\end{figure}
+
+\paragraph{Side-by-side comparison.}
+Table~\ref{tab:notebook113-final} places the principal detectors on one scale. The amplitude-only Step 15 baseline has pooled AUC 0.733. The synchrony-plus-persistence score falls to 0.607, while the spectral-burst score rises to 0.763. The spectral-burst result is therefore not simply another presentation of the within-recording burst-rate features: it preserves absolute spectral power and captures elevated frontal theta and global delta activity in the upper tail of the clean-window distribution.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Final Notebook 113 comparison using pooled out-of-fold predictions.}
+    \label{tab:notebook113-final}
+    \scriptsize
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        Detector & CV AUC & Pooled AUC & Bootstrap 95\% CI & $P_d$ & $P_{fa}$ & $P_d@5\%$ \\
+        \midrule
+        Step 13 OR rule & 0.668 & 0.670 & [0.595,0.745] & 0.31 & 0.09 & 0.18 \\
+        Step 14 breadth5 alone & 0.502 & 0.502 & [0.428,0.574] & 0.17 & 0.11 & 0.09 \\
+        Step 14 breadth5 OR amplitude & 0.714 & 0.718 & [0.643,0.789] & 0.38 & 0.09 & 0.26 \\
+        Step 15 synchrony + persistence & 0.605 & 0.607 & [0.527,0.682] & 0.19 & 0.10 & 0.14 \\
+        Step 15 amplitude only & 0.732 & 0.733 & [0.661,0.802] & 0.41 & 0.10 & 0.33 \\
+        Step 15 spectral burst & 0.763 & 0.763 & [0.694,0.828] & 0.48 & 0.10 & 0.40 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/notebooks/113_combined_13_to_15_cv5/vector/figure_03.pdf}
+    \caption{Pooled out-of-fold ROC comparison for the principal Step 13--15 detectors.}
+    \label{fig:notebook113-pooled-roc}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/notebooks/113_combined_13_to_15_cv5/vector/figure_04.pdf}
+    \caption{Individual pooled ROC panels for the six principal Notebook 113 detectors.}
+    \label{fig:notebook113-roc-panels}
+\end{figure}
+
+\paragraph{Is this better than variance?}
+Notebook 113 gives a nuanced answer. Single-channel burst rates, spatial breadth alone, synchrony, and persistence are not better than the variance baseline. In fact, within-recording z-scoring removes the absolute amplitude information that made variance effective, and the synchrony features are substantially weaker. The breadth-plus-amplitude OR rule is competitive with the baseline but does not clearly improve it.
+
+The spectral-burst score is the important exception. It reaches pooled AUC 0.763, compared with approximately 0.737 for the single \texttt{var|p95} baseline, and has a bootstrap interval of $[0.694,0.828]$. Its mean detection probability is also higher at a similar false-alarm rate. In this development analysis, the spectral-burst model therefore appears better than variance and is the strongest candidate from Notebook 113. The reason is intuitive: it retains absolute signal strength while also identifying upper-tail frontal theta and global delta activity, adding spectral information that variance alone cannot represent.
+
+Nevertheless, the report should not claim that spectral burst power is definitively superior. The candidate was selected from several related features on the same recordings, and the bootstrap intervals overlap the variance baseline interval. Differences in vigilance, sleep, medication, recording duration, and residual artifacts could also affect both amplitude and slow-wave power. Therefore, the appropriate conclusion is that spectral burst power is a promising improvement over variance in the present experiment, but we cannot claim it is genuinely better without further investigation using pre-specified feature selection and an independent test set.
+
+The intuitive conclusion is that ``more widespread'' and ``more persistent'' activity is not automatically more epileptiform at the recording level. What appears most useful here is the combination of absolute strength and spectral content in brief upper-tail slow-wave episodes. Variance remains the simple reference baseline, while spectral burst power should be carried forward as the preferred development candidate until a fairer validation study determines whether its apparent advantage is reproducible.
+
+\subsection{Unnormalized line length and complementary feature combinations (Notebook 116)}
+
+Notebook 116 evaluates line length as a bridge between amplitude-based and activity-based EEG features. Line length is the sum of absolute sample-to-sample changes,
+\[
+    L(x)=\sum_n |x[n]-x[n-1]|.
+\]
+It increases when a signal is larger, but also when it contains faster or sharper fluctuations. This makes it potentially more informative than variance alone, while also creating an important interpretive question: is line length measuring a genuinely different property, or is it mainly another amplitude proxy?
+
+\paragraph{Why this experiment follows the earlier notebooks.}
+The previous analyses established three useful reference families. Variance and spectral-burst power capture absolute signal strength and slow-wave energy. Wavelet breadth and synchrony test whether activity is spatially widespread. Notebook 116 adds unnormalized line length while evaluating all of these features in one identical pipeline. The central comparison is therefore not just ``does line length work?'' but rather ``does line length add information beyond amplitude and spectral bursts?''
+
+The analysis uses 256-sample windows, approximately 2.05~s at 125~Hz. Six line-length summaries are extracted: channel-median or channel-p95 aggregation, followed by temporal median, p95, or maximum aggregation. The primary feature is \texttt{ll\_med\_p95}: median line length across channels followed by the 95th percentile across windows. Importantly, line length is not z-normalized within each recording. This preserves between-recording scale, allowing the feature to retain amplitude information while still responding to rapid activity. The channel median reduces sensitivity to a single bad electrode, whereas the temporal p95 emphasizes intermittent high-activity windows.
+
+The earlier comparison features include amplitude summaries, delta and theta burst power, frontal theta power, alpha and beta power, theta/alpha ratio, Hjorth mobility and complexity, wavelet breadth, and synchrony. All 199 recordings are included: 99 healthy and 100 epilepsy-diagnosis recordings.
+
+\paragraph{Evaluation protocol.}
+Notebook 116 follows the unified Notebook 104 protocol: ten repeats of stratified five-fold cross-validation across all recordings, with no separate validation or test split. Feature directions, Gaussian means and covariances, robust medians and scales, and decision thresholds are estimated inside the training folds. The continuous detector threshold is calibrated from inner out-of-fold healthy scores at a nominal 10\% false-alarm target. Pairwise and multi-feature comparisons therefore use the same recordings and the same type of fold-safe calibration.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/notebooks/116_step16_linelength_and_combos_cv5/vector/figure_01.pdf}
+    \caption{Univariate out-of-fold ROC curves for the six unnormalized line-length summaries and for the earlier amplitude, spectral, complexity, breadth, and synchrony features.}
+    \label{fig:notebook116-feature-families}
+\end{figure}
+
+\paragraph{Single-feature comparison.}
+The primary line-length feature, \texttt{ll\_med\_p95}, achieved one-sided AUC 0.686 and Gaussian AUC 0.681. This is a useful but modest discriminator. It is weaker than the strongest spectral features: \texttt{theta\_front\_p95} achieved one-sided AUC 0.754, \texttt{theta\_p95} 0.745, and \texttt{delta\_p95} 0.739. The earlier amplitude feature \texttt{amp\_p95} achieved one-sided AUC 0.738.
+
+The line-length aggregation matters. The channel-median p95 summary was the strongest line-length variant; the maximum-based summaries were less stable. This supports the intuitive interpretation that a typical robust channel response followed by a temporal upper-tail summary is preferable to allowing one channel or one extreme window to dominate.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Representative single-feature results from Notebook 116.}
+    \label{tab:notebook116-univariate}
+    \scriptsize
+    \begin{tabular}{lrrrr}
+        \toprule
+        Feature & Family & Gaussian AUC & One-sided AUC & $P_d$ at 5\% Pfa \\
+        \midrule
+        \texttt{theta\_front\_p95} & Spectral & 0.744 & 0.754 & 0.39 \\
+        \texttt{theta\_p95} & Spectral & 0.741 & 0.745 & 0.41 \\
+        \texttt{delta\_p95} & Spectral & 0.715 & 0.739 & 0.28 \\
+        \texttt{amp\_p95} & Amplitude & 0.721 & 0.738 & 0.36 \\
+        \texttt{ll\_med\_p95} & Line length & 0.681 & 0.686 & 0.31 \\
+        \texttt{hjorth\_mob\_p95} & Complexity & 0.657 & 0.561 & 0.22 \\
+        \texttt{ll\_med\_max} & Line length & 0.628 & 0.657 & 0.05 \\
+        \texttt{ll\_med\_med} & Line length & 0.637 & 0.646 & 0.27 \\
+        \texttt{wav\_b5} & Breadth & --- & 0.544 & 0.09 \\
+        \texttt{sync5} & Synchrony & --- & 0.560 & --- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{What does line length overlap with?}
+The primary line-length feature is strongly correlated with itself by construction and has correlation about $+0.76$ with the amplitude p95 feature. This indicates that line length contains a substantial amplitude component, but is not identical to amplitude: sample-to-sample slope and high-frequency activity also contribute. Its correlation with frontal theta p95 is lower, about $+0.71$, leaving room for complementary spectral information.
+
+This comparison explains why line length alone does not outperform variance or spectral bursts. It is a hybrid measure, but the hybrid is not automatically optimal: its amplitude component is less directly stable than the dedicated amplitude feature, while its high-frequency component is not as discriminative as the slow-wave spectral features in this dataset.
+
+\paragraph{Pairwise combinations with line length.}
+Each earlier feature was paired with \texttt{ll\_med\_p95} using either a shrunk multivariate Gaussian likelihood ratio or a transparent clipped robust sum. The best pair was line length plus global theta p95:
+\[
+    \texttt{ll\_med\_p95 + theta\_p95},
+\]
+which reached repeated-CV AUC $0.774\pm0.004$. This is a gain of 0.088 over line length alone and approximately 0.029 over the better single feature. Other strong pairings included line length plus theta/alpha ratio at 0.765 and line length plus frontal theta p95 at 0.765.
+
+The pairwise results support a clear intuition: line length contributes amplitude and rapid slope information, while theta power contributes slow-wave information. These are more complementary than line length and another amplitude feature. Pairing line length with \texttt{amp\_p95} reached 0.748, but this is much less impressive than adding theta because the two amplitude-sensitive features overlap substantially.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Best pairwise combinations with the primary line-length feature.}
+    \label{tab:notebook116-pairs}
+    \scriptsize
+    \begin{tabular}{lrrrr}
+        \toprule
+        Partner & Single-feature AUC & MVN AUC & Robust-sum AUC & Best gain over line length \\
+        \midrule
+        \texttt{theta\_p95} & 0.745 & 0.774 & 0.762 & +0.088 \\
+        \texttt{theta\_alpha\_ratio} & 0.698 & 0.757 & 0.765 & +0.079 \\
+        \texttt{theta\_front\_p95} & 0.754 & 0.765 & 0.759 & +0.079 \\
+        \texttt{hjorth\_mob\_p95} & 0.657 & 0.744 & 0.764 & +0.078 \\
+        \texttt{delta\_p95} & 0.739 & 0.764 & 0.756 & +0.078 \\
+        \texttt{amp\_p95} & 0.738 & 0.748 & 0.741 & +0.062 \\
+        \texttt{amp\_med} & 0.712 & 0.726 & 0.719 & +0.041 \\
+        \texttt{wav\_b5} & 0.544 & 0.688 & 0.642 & +0.002 \\
+        \texttt{sync5} & 0.560 & 0.669 & 0.653 & -0.017 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Full detector comparison.}
+The complete outer-fold evaluation shows that the best models are combinations of line length and slow-wave spectral information. The line-length-only detector produced pooled AUC 0.686, while the earlier spectral-burst baseline produced 0.763. Adding line length to theta-front and delta p95 using a robust sum produced pooled AUC 0.773. The shrunk Gaussian version of the same line-plus-spectral combination produced pooled AUC 0.784 and repeated-CV AUC $0.784\pm0.004$. Its bootstrap interval was $[0.719,0.848]$.
+
+A close alternative, line length plus frontal theta plus wavelet breadth, produced pooled AUC 0.783 and interval $[0.717,0.847]$. The similarity of these two combinations means that the exact winner should not be overinterpreted. Both models had mean detection probability near 0.48--0.49 and mean false-alarm rates around 0.10--0.12. At a pooled false-alarm rate no greater than 5\%, the line-plus-spectral MVN model reached $P_d=0.37$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Final Notebook 116 detector comparison using outer five-fold evaluation.}
+    \label{tab:notebook116-final}
+    \scriptsize
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        Detector & CV AUC & Pooled AUC & Bootstrap 95\% CI & $P_d$ & $P_{fa}$ & $P_d@5\%$ \\
+        \midrule
+        Line length, one-sided & 0.686 & 0.686 & [0.610,0.760] & 0.40 & 0.11 & 0.31 \\
+        Line length, Gaussian & 0.681 & 0.680 & [0.604,0.752] & 0.41 & 0.09 & 0.31 \\
+        Earlier amplitude p95 & 0.721 & 0.720 & [0.645,0.795] & 0.41 & 0.10 & 0.35 \\
+        Earlier spectral burst & 0.763 & 0.763 & [0.694,0.828] & 0.48 & 0.10 & 0.40 \\
+        Line + amplitude MVN & 0.748 & 0.750 & [0.681,0.819] & 0.45 & 0.09 & 0.32 \\
+        Line + theta-front MVN & 0.765 & 0.766 & [0.698,0.830] & 0.49 & 0.12 & 0.41 \\
+        Line + spectral robust sum & 0.773 & 0.773 & [0.706,0.838] & 0.52 & 0.10 & 0.36 \\
+        Line + spectral MVN & \textbf{0.784} & \textbf{0.784} & [0.719,0.848] & 0.48 & 0.12 & 0.37 \\
+        Line + theta-front + breadth MVN & 0.781 & 0.783 & [0.717,0.847] & 0.49 & 0.10 & 0.35 \\
+        Line + theta-front + ratio MVN & 0.772 & 0.770 & [0.703,0.837] & 0.51 & 0.11 & 0.45 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/notebooks/116_step16_linelength_and_combos_cv5/vector/figure_02.pdf}
+    \caption{Pooled out-of-fold ROC comparison of line length, earlier benchmarks, and selected combinations.}
+    \label{fig:notebook116-pooled-roc}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/notebooks/116_step16_linelength_and_combos_cv5/vector/figure_03.pdf}
+    \caption{Individual pooled ROC panels for the key Notebook 116 detectors.}
+    \label{fig:notebook116-roc-panels}
+\end{figure}
+
+\paragraph{Conclusion and interpretation.}
+Notebook 116 shows that unnormalized line length is a useful intermediate feature, but not a superior standalone replacement for variance or spectral power. Its strength is complementary: it captures amplitude together with rapid sample-to-sample activity, while theta and delta p95 capture slow-wave spectral bursts. Combining these views produces a substantially stronger development candidate than line length alone.
+
+The strongest model, line length plus spectral bursts under a shrunk Gaussian likelihood ratio, achieved pooled AUC 0.784. This is higher than the earlier spectral-burst baseline at 0.763 and the line-length baseline at 0.686. The result is encouraging and intuitively coherent, but it should not yet be called definitively better. Several combinations were compared on the same recordings, the top two combinations differ only slightly, and bootstrap intervals overlap. Pre-specified combination selection and an independent test set are needed to determine whether the apparent improvement is reproducible.
+
+The practical conclusion is to retain \texttt{ll\_med\_p95} as a transparent intermediate baseline and carry the line-plus-spectral model forward as a leading development candidate. The model appears to add complementary slope/activity information to spectral burst power, rather than merely duplicating variance, but this claim requires confirmation under stricter validation.
+
+\section{Final conclusion: toward a reproducible five-fold EEG detector}
+
+\subsection{Purpose of the final comparison}
+
+The preceding notebooks examined the problem from several complementary viewpoints: direct amplitude and variance summaries, spectral slowing and burst features, entropy and complexity, spatial breadth and synchrony, clinically motivated IFCN-style events, temporal filtering, and unnormalized line length. The purpose of this final section is not to declare the largest number as a definitive clinical result. Rather, it is to assemble the evidence into one logical conclusion and to identify which detector is the most credible development candidate for a future, stricter evaluation.
+
+All comparisons below are interpreted in the context of recording-level stratified five-fold cross-validation. In each outer fold, four folds are used for model estimation and one fold is held out for evaluation. Continuous thresholds are calibrated using training data only, with inner out-of-fold healthy scores where required. The reported pooled AUC is computed from the concatenated outer-fold predictions. Thus, the final comparison is an out-of-fold estimate over the available recordings, not performance on an independent clinical test cohort.
+
+\subsection{How the detector families evolved}
+
+The development sequence provides a useful scientific progression. The first family used simple distributional summaries such as variance. These features were attractive because they were transparent, inexpensive, and robust to the complexity of the raw EEG. The best variance aggregation, approximately \texttt{var|p95}, reached an AUC near 0.70--0.74 depending on the exact notebook and scoring protocol. This established a meaningful baseline, but also suggested that abnormal recordings were not characterized by amplitude alone.
+
+The next stage introduced interpretable spectral information. Upper-tail delta and theta power, particularly frontal theta, consistently performed better than several purely temporal or spatial summaries. The spectral-burst detector from Notebook 113 reached pooled AUC 0.763 with a bootstrap interval of approximately $[0.694,0.828]$. This result is important because it provides a physiological interpretation: the useful signal appears to involve not only larger activity, but also the distribution of slow-wave energy across channels and time.
+
+Feature-family expansion produced two further insights. First, entropy features can add information, but some apparent entropy improvements were largely amplitude proxies. After accounting for amplitude, the residual entropy signal was more modest. Second, spatial breadth and synchrony alone were weak or unstable. A feature can be intuitively plausible without being sufficiently discriminative in this dataset. These negative or modest results are useful: they prevent the final detector from becoming unnecessarily complicated merely because a feature has an appealing name.
+
+The IFCN-inspired detector followed a different philosophy. It attempted to approximate clinically described interictal discharges using bipolar derivations, candidate event criteria, artifact rejection, and event-level thresholds. This provided a clinically motivated and interpretable baseline, but its nested AUC was only about 0.58. Kalman smoothing did not improve it; raw IFCN scoring was stronger than the light and medium filtering settings. The result does not invalidate clinical event criteria. It indicates that a simplified automated implementation, applied to these recordings and without expert event labels, does not reproduce the separation achieved by the best global feature models.
+
+Finally, Notebook 116 tested unnormalized line length. Line length combines amplitude with sample-to-sample slope and rapid activity, so it is a natural candidate between variance and event detection. As a standalone feature, however, the primary \texttt{ll\_med\_p95} detector reached pooled AUC 0.686. Its main value emerged when it was combined with slow-wave spectral features, where it supplied information that was complementary rather than redundant.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/notebooks/final_conclusion/final_auc_comparison.pdf}
+    \caption{Comparison of representative detector families using pooled outer-fold AUC. Error bars show the available bootstrap 95\% intervals. The models were developed in different notebooks and should therefore be interpreted as a development comparison rather than a locked head-to-head clinical benchmark.}
+    \label{fig:final-auc-comparison}
+\end{figure}
+
+\subsection{Final performance comparison}
+
+Figure~\ref{fig:final-auc-comparison} summarizes the principal out-of-fold results. The IFCN-style event detector and its Kalman-filtered variants occupy the lower part of the comparison, with pooled AUC values around 0.58--0.59. The earlier rule-based and global-deviation detectors improved on this. The selected Notebook 104 feature-family combination, \texttt{var|p95 + rel\_theta|p95 + mobility|p95}, reached pooled AUC 0.767 with bootstrap 95\% interval $[0.695,0.833]$. The PSD-plus-shape model from Notebook 106 reached approximately 0.758, while the entropy combination from Notebook 112 reached approximately 0.762 and the spectral-burst model from Notebook 113 reached approximately 0.763.
+
+The strongest result was obtained by the Notebook 116 line-plus-spectral model. Its shrunk multivariate Gaussian likelihood-ratio score achieved repeated five-fold CV AUC $0.784\pm0.004$ and pooled out-of-fold AUC 0.784, with a bootstrap 95\% interval of $[0.719,0.848]$. A close alternative that replaced part of the spectral representation with wavelet breadth reached pooled AUC 0.783. The near equality of these two results is as important as the nominal ranking: the evidence supports a family of complementary models, not a uniquely established final formula.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Representative final five-fold cross-validation comparison. Values are pooled outer-fold AUC unless otherwise noted.}
+    \label{tab:final-detector-comparison}
+    \scriptsize
+    \begin{tabular}{lrrrr}
+        \toprule
+        Detector family & CV AUC & Pooled AUC & Bootstrap 95\% CI & Interpretation \\
+        \midrule
+        IFCN-inspired events & $0.58\pm0.05$ & 0.582 & [0.501,0.659] & Clinically motivated baseline \\
+        Raw IFCN after filtering & $0.589\pm0.005$ & $\sim$0.589 & --- & Event detector, no clear gain \\
+        Feature-family combo (Notebook 104) & $0.765\pm0.004$ & 0.767 & [0.695,0.833] & Strong interpretable baseline \\
+        PSD + shape (Notebook 106) & 0.751 & 0.758 & [0.688,0.824] & Strong compact baseline \\
+        Variance + entropy (Notebook 112) & $0.754\pm0.005$ & 0.762 & [0.691,0.831] & Complementary secondary signal \\
+        Spectral burst (Notebook 113) & $0.763\pm0.003$ & 0.763 & [0.694,0.828] & Strong slow-wave candidate \\
+        Line length alone (Notebook 116) & $0.686\pm0.000$ & 0.686 & [0.610,0.760] & Useful but insufficient alone \\
+        Line + spectral MVN (Notebook 116) & \textbf{$0.784\pm0.004$} & \textbf{0.784} & [0.719,0.848] & Leading development candidate \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The comparison should be read in layers. The first layer is whether a model separates the groups at all: the best models clearly outperform chance. The second layer is whether the improvement is interpretable: spectral bursts and line length have understandable physiological and signal-processing meanings. The third layer is whether the operating point is useful. For the final line-plus-spectral model, the mean outer-fold detection probability was approximately 0.48 with a mean false-alarm rate around 0.12. At a pooled false-alarm rate constrained to 5\%, the detection probability was approximately 0.37. Therefore, the model is better viewed as a screening or prioritization aid than as a stand-alone diagnostic decision rule.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.94\linewidth]{figures/notebooks/final_conclusion/final_operating_points.pdf}
+    \caption{Mean outer-fold detection and false-alarm rates for representative detector families. The bars illustrate the operating-point trade-off; they are not a substitute for a clinically selected sensitivity/specificity analysis.}
+    \label{fig:final-operating-points}
+\end{figure}
+
+\subsection{Why the line-plus-spectral model is the preferred development candidate}
+
+The final candidate is preferred for three connected reasons. First, it combines features with different signal interpretations. Unnormalized line length responds to both amplitude and rapid local changes. Upper-tail spectral features respond to intermittent slow-wave energy, especially theta and delta activity. Their combination therefore asks the detector to identify two related but non-identical aspects of abnormal background EEG.
+
+Second, the improvement is visible across several analyses rather than in one isolated score. Line length alone was modest, while line length paired with theta p95 reached repeated-CV AUC 0.774 and the line-plus-spectral multivariate model reached 0.784. This pattern is more informative than simply selecting the best univariate feature: it suggests that the added value comes from complementarity. The same general conclusion is supported by the spectral-burst and PSD-plus-shape notebooks, which independently identified spectral information as useful.
+
+Third, the candidate remains relatively transparent. A shrunk Gaussian likelihood ratio can be inspected through its class means and covariance, and the underlying features can be plotted per recording. This is preferable to an opaque high-capacity model at the current stage, especially because the data volume is modest and the primary scientific goal is to understand which EEG properties carry the separation signal.
+
+There are also reasons not to overstate the result. The candidate was selected after examining the same dataset through multiple notebooks, and the confidence intervals of the top models overlap. Although the folds are implemented at the recording level, the manifest audit found one recording per patient, so the usable folds are patient-disjoint in this dataset. In addition, age, vigilance, sleep, medication, recording duration, electrode quality, and artifact burden may differ between the healthy and epilepsy groups. These factors can create a real cross-validated signal without establishing disease-specific generalization.
+
+\subsection{What can and cannot be concluded}
+
+The analysis supports the following conclusions:
+\begin{enumerate}
+    \item A simple variance baseline contains useful information, but it is not the only relevant signal property.
+    \item Slow-wave spectral bursts, particularly theta and frontal theta summaries, are consistently among the strongest individual features.
+    \item Clinically inspired event criteria are valuable for interpretation but, in this implementation, do not match the performance of global recording-level feature models.
+    \item Entropy, spatial breadth, synchrony, and line length are best understood as complementary candidates rather than automatic replacements for amplitude and spectral features.
+    \item The line-plus-spectral multivariate model is the strongest current development candidate, with pooled out-of-fold AUC 0.784 in the present five-fold experiments.
+\end{enumerate}
+
+The analysis does not establish that the final candidate is a clinically validated epilepsy detector. It does not prove superiority over variance, spectral burst, or PSD-plus-shape models in a statistically independent comparison. It does not measure seizure detection, interictal discharge sensitivity against expert annotations, or patient-level generalization. AUC also does not specify the operating point that would be acceptable in clinical practice. These distinctions are essential: a promising group-separation score is not equivalent to a deployable diagnostic system.
+
+\subsection{Required next validation stage}
+
+The next experiment should be defined before looking at new test results. First, recording metadata must be linked to patient identifiers, and all folds must be grouped by patient. Second, the feature family and exact combination should be pre-specified, ideally using the line-plus-spectral candidate and one or two locked baselines. Third, an untouched independent test cohort should be held out from every feature, threshold, and model-selection decision. Fourth, the test report should include ROC AUC, precision--recall behavior, sensitivity at clinically meaningful false-alarm rates, calibration, subgroup performance, and confidence intervals obtained with patient-level resampling.
+
+The validation should also test robustness across recording duration, vigilance state, age, medication status, artifact burden, and acquisition conditions. If the objective changes from epilepsy-diagnosis separation to true interictal discharge or seizure detection, expert event annotations and event-level metrics must be added. Finally, the analysis should compare the automated score with a simple clinical or spectral baseline under exactly the same patient-level splits.
+
+\subsection{Final summary}
+
+The project began with transparent variance-based detection and expanded through spectral, entropy, spatial, event-based, temporal-filtering, and line-length analyses. The evidence converges on a coherent picture: the most useful signal is not a single isolated abnormal event, but a combination of recording-level amplitude/activity and intermittent slow-wave spectral structure. The IFCN-inspired detector provides clinical context but is not sufficient by itself in the current implementation. Entropy and spatial features contribute selectively. Line length is weak alone but becomes useful when combined with spectral bursts.
+
+Accordingly, the final five-fold cross-validation result to carry forward is the line-plus-spectral multivariate model, with CV AUC $0.784\pm0.004$ and pooled out-of-fold AUC 0.784. This should be recorded as the best result obtained in the present development study, not as a final clinical performance claim. The scientifically responsible endpoint is therefore twofold: retain the model as the leading interpretable candidate, and subject it to patient-grouped, pre-specified, independent validation before drawing conclusions about epilepsy detection in practice.
+
+\end{document}
