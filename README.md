@@ -7,7 +7,7 @@ A transparent, signal-processing and statistical likelihood-ratio study investig
 - **Course:** EE-531: Estimation and Detection Theory
 - **Authors:** Mohammad Ahmer Siddiqui (S26034), Yash Singh (S26036)
 - **Instructor:** Dr. Siddharth Panwar
-- **Report:** [`main.tex`](report/main.pdf) (*Statistical Detection of Epilepsy from Scalp EEG Signals*)
+- **Report:** [`Final Report`](report/main.pdf) (*Statistical Detection of Epilepsy from Scalp EEG Signals*)
 
 
 ---
