@@ -3,224 +3,235 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{Abstract}{i}{Doc-Start}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Background}{1}{subsection.1.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Healthy-control EEG example.}}{1}{figure.caption.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Healthy-control EEG example.}}{1}{figure.caption.4}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:healthy-eeg}{{1}{1}{Healthy-control EEG example}{figure.caption.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Problem statement}{1}{subsection.1.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Epilepsy-diagnosis EEG example.}}{2}{figure.caption.2}\protected@file@percent }
-\newlabel{fig:epileptic-eeg}{{2}{2}{Epilepsy-diagnosis EEG example}{figure.caption.2}{}}
+\newlabel{fig:healthy-eeg}{{1}{1}{Healthy-control EEG example}{figure.caption.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Epilepsy-diagnosis EEG example.}}{1}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:epileptic-eeg}{{2}{1}{Epilepsy-diagnosis EEG example}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Problem statement}{2}{subsection.1.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Objectives}{2}{subsection.1.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.4}Scope and limitations}{2}{subsection.1.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.5}Organization of the report}{2}{subsection.1.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Method-based notebook names and GitHub links.}}{3}{table.caption.3}\protected@file@percent }
-\newlabel{tab:notebook-links}{{1}{3}{Method-based notebook names and GitHub links}{table.caption.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {2}Methodology}{3}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Exploratory data analysis}{3}{subsection.2.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Class balance in the manifest.}}{4}{figure.caption.4}\protected@file@percent }
-\newlabel{fig:eda-class}{{3}{4}{Class balance in the manifest}{figure.caption.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces EDF channel-count distribution.}}{4}{figure.caption.5}\protected@file@percent }
-\newlabel{fig:eda-channels}{{4}{4}{EDF channel-count distribution}{figure.caption.5}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.1}Electrode and channel selection}{4}{subsubsection.2.1.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Sampling rates extracted from EDF headers.}}{5}{figure.caption.6}\protected@file@percent }
-\newlabel{fig:eda-sampling}{{5}{5}{Sampling rates extracted from EDF headers}{figure.caption.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Recording-duration bands.}}{5}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:eda-duration}{{6}{5}{Recording-duration bands}{figure.caption.7}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Class, recording, and file characteristics identified during EDA.}}{5}{table.caption.8}\protected@file@percent }
-\newlabel{tab:eda-key-findings}{{2}{5}{Class, recording, and file characteristics identified during EDA}{table.caption.8}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Approximate positions of the selected 19 scalp electrodes in the standardized montage.}}{6}{figure.caption.9}\protected@file@percent }
-\newlabel{fig:electrode-montage}{{7}{6}{Approximate positions of the selected 19 scalp electrodes in the standardized montage}{figure.caption.9}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Sex metadata extracted from the manifest.}}{7}{figure.caption.10}\protected@file@percent }
-\newlabel{fig:eda-sex}{{8}{7}{Sex metadata extracted from the manifest}{figure.caption.10}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Recording-year distribution.}}{7}{figure.caption.11}\protected@file@percent }
-\newlabel{fig:eda-year}{{9}{7}{Recording-year distribution}{figure.caption.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Data preprocessing}{7}{subsection.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.1}Recording selection and time range}{7}{subsubsection.2.2.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces EDF file-size bands.}}{8}{figure.caption.12}\protected@file@percent }
-\newlabel{fig:eda-size}{{10}{8}{EDF file-size bands}{figure.caption.12}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces EDF header-style categories.}}{8}{figure.caption.13}\protected@file@percent }
-\newlabel{fig:eda-header}{{11}{8}{EDF header-style categories}{figure.caption.13}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Representative group-level spectral inspection. The overlapping distributions motivate spectral features but do not constitute a classifier.}}{8}{figure.caption.14}\protected@file@percent }
-\newlabel{fig:eda-psd}{{12}{8}{Representative group-level spectral inspection. The overlapping distributions motivate spectral features but do not constitute a classifier}{figure.caption.14}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Recording-duration selection protocol. The first 60~s are discarded; up to 20~min of subsequent data are retained. If the recording ends earlier but satisfies the minimum-duration rule, the available data are retained without padding.}}{9}{figure.caption.15}\protected@file@percent }
-\newlabel{fig:recording-truncation}{{13}{9}{Recording-duration selection protocol. The first 60~s are discarded; up to 20~min of subsequent data are retained. If the recording ends earlier but satisfies the minimum-duration rule, the available data are retained without padding}{figure.caption.15}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.2}Channel selection and physical units}{9}{subsubsection.2.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.3}FFT band-pass filtering and resampling}{10}{subsubsection.2.2.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Method-based notebook names and GitHub links.}}{3}{table.caption.6}\protected@file@percent }
+\newlabel{tab:notebook-links}{{1}{3}{Method-based notebook names and GitHub links}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Methodology}{4}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Exploratory data analysis}{4}{subsection.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Class balance in the manifest.}}{4}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:eda-class}{{3}{4}{Class balance in the manifest}{figure.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces EDF channel-count distribution.}}{4}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:eda-channels}{{4}{4}{EDF channel-count distribution}{figure.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Sampling rates extracted from EDF headers.}}{5}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:eda-sampling}{{5}{5}{Sampling rates extracted from EDF headers}{figure.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Recording-duration bands.}}{5}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:eda-duration}{{6}{5}{Recording-duration bands}{figure.caption.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Class, recording, and file characteristics identified during EDA.}}{5}{table.caption.11}\protected@file@percent }
+\newlabel{tab:eda-key-findings}{{2}{5}{Class, recording, and file characteristics identified during EDA}{table.caption.11}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.1}Electrode and channel selection}{6}{subsubsection.2.1.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Approximate positions of the selected 19 scalp electrodes in the standardized montage.}}{6}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:electrode-montage}{{7}{6}{Approximate positions of the selected 19 scalp electrodes in the standardized montage}{figure.caption.12}{}}
+\newlabel{fig:eda-sex}{{8a}{7}{Sex metadata extracted from the manifest}{figure.caption.13}{}}
+\newlabel{sub@fig:eda-sex}{{a}{7}{Sex metadata extracted from the manifest}{figure.caption.13}{}}
+\newlabel{fig:eda-year}{{8b}{7}{Recording-year distribution}{figure.caption.13}{}}
+\newlabel{sub@fig:eda-year}{{b}{7}{Recording-year distribution}{figure.caption.13}{}}
+\newlabel{fig:eda-size}{{8c}{7}{EDF file-size bands}{figure.caption.13}{}}
+\newlabel{sub@fig:eda-size}{{c}{7}{EDF file-size bands}{figure.caption.13}{}}
+\newlabel{fig:eda-header}{{8d}{7}{EDF header-style categories}{figure.caption.13}{}}
+\newlabel{sub@fig:eda-header}{{d}{7}{EDF header-style categories}{figure.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Demographic, temporal, and EDF file metadata distributions across the cohort.}}{7}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:eda-metadata}{{8}{7}{Demographic, temporal, and EDF file metadata distributions across the cohort}{figure.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Representative group-level spectral inspection. The overlapping distributions motivate spectral features but do not constitute a classifier.}}{8}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:eda-psd}{{9}{8}{Representative group-level spectral inspection. The overlapping distributions motivate spectral features but do not constitute a classifier}{figure.caption.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Data preprocessing}{8}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.1}Recording selection and time range}{8}{subsubsection.2.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.2}Channel selection and physical units}{8}{subsubsection.2.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Recording-duration selection protocol. The first 60~s are discarded; up to 20~min of subsequent data are retained. If the recording ends earlier but satisfies the minimum-duration rule, the available data are retained without padding.}}{9}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:recording-truncation}{{10}{9}{Recording-duration selection protocol. The first 60~s are discarded; up to 20~min of subsequent data are retained. If the recording ends earlier but satisfies the minimum-duration rule, the available data are retained without padding}{figure.caption.15}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.3}FFT band-pass filtering and resampling}{9}{subsubsection.2.2.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.4}Cached NumPy representation}{10}{subsubsection.2.2.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Example cached and preprocessed healthy-control recording.}}{11}{figure.caption.16}\protected@file@percent }
-\newlabel{fig:preprocessed-healthy}{{14}{11}{Example cached and preprocessed healthy-control recording}{figure.caption.16}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Windowing and variance summaries}{11}{subsection.2.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Example cached and preprocessed epilepsy-diagnosis recording.}}{12}{figure.caption.17}\protected@file@percent }
-\newlabel{fig:preprocessed-epileptic}{{15}{12}{Example cached and preprocessed epilepsy-diagnosis recording}{figure.caption.17}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Variance features and evaluation protocol}{12}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Windowing and variance summaries}{10}{subsection.2.3}\protected@file@percent }
+\newlabel{fig:healthy-eeg}{{11a}{11}{Healthy-control EEG example (initial test)}{figure.caption.16}{}}
+\newlabel{sub@fig:healthy-eeg}{{a}{11}{Healthy-control EEG example (initial test)}{figure.caption.16}{}}
+\newlabel{fig:epileptic-eeg}{{11b}{11}{Epilepsy-diagnosis EEG example (initial test)}{figure.caption.16}{}}
+\newlabel{sub@fig:epileptic-eeg}{{b}{11}{Epilepsy-diagnosis EEG example (initial test)}{figure.caption.16}{}}
+\newlabel{fig:preprocessed-healthy}{{11c}{11}{Cached and preprocessed healthy-control recording}{figure.caption.16}{}}
+\newlabel{sub@fig:preprocessed-healthy}{{c}{11}{Cached and preprocessed healthy-control recording}{figure.caption.16}{}}
+\newlabel{fig:preprocessed-epileptic}{{11d}{11}{Cached and preprocessed epilepsy-diagnosis recording}{figure.caption.16}{}}
+\newlabel{sub@fig:preprocessed-epileptic}{{d}{11}{Cached and preprocessed epilepsy-diagnosis recording}{figure.caption.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Comparison of representative healthy-control (left) and epilepsy-diagnosis (right) preprocessed EEG traces.}}{11}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:eeg-examples-combined}{{11}{11}{Comparison of representative healthy-control (left) and epilepsy-diagnosis (right) preprocessed EEG traces}{figure.caption.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Variance features and evaluation protocol}{11}{subsection.2.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Parallel channel-wise variance calculation and median aggregation for one synchronized two-second window. The procedure is repeated for every window in the recording.}}{12}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:channel-median-aggregation}{{12}{12}{Parallel channel-wise variance calculation and median aggregation for one synchronized two-second window. The procedure is repeated for every window in the recording}{figure.caption.17}{}}
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {2.4.1}Five-fold cross-validation on the complete dataset}{12}{subsubsection.2.4.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Parallel channel-wise variance calculation and median aggregation for one synchronized two-second window. The procedure is repeated for every window in the recording.}}{13}{figure.caption.18}\protected@file@percent }
-\newlabel{fig:channel-median-aggregation}{{16}{13}{Parallel channel-wise variance calculation and median aggregation for one synchronized two-second window. The procedure is repeated for every window in the recording}{figure.caption.18}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Whole-recording variance distribution.}}{13}{figure.caption.19}\protected@file@percent }
-\newlabel{fig:variance-whole}{{17}{13}{Whole-recording variance distribution}{figure.caption.19}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Median window-variance distribution.}}{13}{figure.caption.20}\protected@file@percent }
-\newlabel{fig:variance-median}{{18}{13}{Median window-variance distribution}{figure.caption.20}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces 95th-percentile window-variance distribution.}}{14}{figure.caption.21}\protected@file@percent }
-\newlabel{fig:variance-p95}{{19}{14}{95th-percentile window-variance distribution}{figure.caption.21}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces Validation ROC curve for the p95 variance detector.}}{14}{figure.caption.22}\protected@file@percent }
-\newlabel{fig:variance-roc}{{20}{14}{Validation ROC curve for the p95 variance detector}{figure.caption.22}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces Stratified five-fold cross-validation used by Variance Baseline. Each fold fits the model on four folds and evaluates the held-out fold; the held-out predictions are pooled into out-of-fold metrics.}}{15}{figure.caption.23}\protected@file@percent }
-\newlabel{fig:five-fold-cv}{{21}{15}{Stratified five-fold cross-validation used by Variance Baseline. Each fold fits the model on four folds and evaluates the held-out fold; the held-out predictions are pooled into out-of-fold metrics}{figure.caption.23}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Variance Baseline cell 6: five-fold comparison of the variance features.}}{15}{table.caption.24}\protected@file@percent }
-\newlabel{tab:variance-feature-cv}{{3}{15}{Variance Baseline cell 6: five-fold comparison of the variance features}{table.caption.24}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.4.2}Out-of-fold detector evaluation}{15}{subsubsection.2.4.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Variance Baseline cell 7: fold-specific p95 detector results.}}{16}{table.caption.25}\protected@file@percent }
-\newlabel{tab:p95-fold-results}{{4}{16}{Variance Baseline cell 7: fold-specific p95 detector results}{table.caption.25}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Variance Baseline cell 7: pooled out-of-fold confusion matrix.}}{16}{table.caption.26}\protected@file@percent }
-\newlabel{tab:p95-confusion}{{5}{16}{Variance Baseline cell 7: pooled out-of-fold confusion matrix}{table.caption.26}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Channel and window aggregation comparison}{16}{subsection.2.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Channel + Window Aggregation repeated five-fold cross-validation results over all recordings. Gaussian scores are mean AUC $\pm $ SD over ten fold assignments; the one-sided column uses only the direction of the feature difference.}}{17}{table.caption.27}\protected@file@percent }
-\newlabel{tab:notebook103-results}{{6}{17}{Channel + Window Aggregation repeated five-fold cross-validation results over all recordings. Gaussian scores are mean AUC $\pm $ SD over ten fold assignments; the one-sided column uses only the direction of the feature difference}{table.caption.27}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces Channel + Window Aggregation out-of-fold ROC comparisons. The panels compare median and 95th-percentile temporal summaries after different channel reductions, followed by whole-signal and multichannel reference models.}}{18}{figure.caption.28}\protected@file@percent }
-\newlabel{fig:notebook103-roc-panels}{{22}{18}{Channel + Window Aggregation out-of-fold ROC comparisons. The panels compare median and 95th-percentile temporal summaries after different channel reductions, followed by whole-signal and multichannel reference models}{figure.caption.28}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {23}{\ignorespaces Per-channel standardized difference in log variance: epilepsy-diagnosis group minus healthy group.}}{18}{figure.caption.29}\protected@file@percent }
-\newlabel{fig:notebook103-channel-levels}{{23}{18}{Per-channel standardized difference in log variance: epilepsy-diagnosis group minus healthy group}{figure.caption.29}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Channel + Window Aggregation nested-threshold evaluation for the selected `median\_ch|p95` feature.}}{19}{table.caption.30}\protected@file@percent }
-\newlabel{tab:notebook103-threshold}{{7}{19}{Channel + Window Aggregation nested-threshold evaluation for the selected `median\_ch|p95` feature}{table.caption.30}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Expansion to interpretable feature families}{19}{subsection.2.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Evaluation design.}{19}{section*.32}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {24}{\ignorespaces Pooled out-of-fold ROC curve for the selected `median\_ch|p95` detector with nested cross-validated thresholds.}}{20}{figure.caption.31}\protected@file@percent }
-\newlabel{fig:notebook103-validation-roc}{{24}{20}{Pooled out-of-fold ROC curve for the selected `median\_ch|p95` detector with nested cross-validated thresholds}{figure.caption.31}{}}
-\@writefile{toc}{\contentsline {paragraph}{Window-level construction.}{20}{section*.33}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Single-feature comparison.}{21}{section*.34}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Feature Family Combinations repeated cross-validated AUCs for the 25 scalar features. The reported value is the mean over ten stratified five-fold assignments; the one-sided column is the directional ranking score.}}{21}{table.caption.35}\protected@file@percent }
-\newlabel{tab:notebook104-single-features}{{8}{21}{Feature Family Combinations repeated cross-validated AUCs for the 25 scalar features. The reported value is the mean over ten stratified five-fold assignments; the one-sided column is the directional ranking score}{table.caption.35}{}}
-\@writefile{toc}{\contentsline {paragraph}{Redundancy and complementarity.}{21}{section*.37}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{A compact multifeature model.}{21}{section*.39}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {25}{\ignorespaces Feature Family Combinations one-sided out-of-fold ROC curves grouped by feature family. A feature whose observed epilepsy direction is lower is automatically sign-flipped using training data. The amplitude/shape family is generally strongest, while several spectral and spike-rate features provide weaker but potentially complementary signals.}}{22}{figure.caption.36}\protected@file@percent }
-\newlabel{fig:notebook104-family-rocs}{{25}{22}{Feature Family Combinations one-sided out-of-fold ROC curves grouped by feature family. A feature whose observed epilepsy direction is lower is automatically sign-flipped using training data. The amplitude/shape family is generally strongest, while several spectral and spike-rate features provide weaker but potentially complementary signals}{figure.caption.36}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Representative correlations with the reference feature \texttt  {var|p95}, alongside the corresponding best single-feature AUC.}}{22}{table.caption.38}\protected@file@percent }
-\newlabel{tab:notebook104-correlation}{{9}{22}{Representative correlations with the reference feature \texttt {var|p95}, alongside the corresponding best single-feature AUC}{table.caption.38}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Highest-ranking candidate feature combinations in the updated Feature Family Combinations analysis.}}{23}{table.caption.40}\protected@file@percent }
-\newlabel{tab:notebook104-combinations}{{10}{23}{Highest-ranking candidate feature combinations in the updated Feature Family Combinations analysis}{table.caption.40}{}}
-\@writefile{toc}{\contentsline {paragraph}{Nested threshold evaluation.}{23}{section*.41}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Feature Family Combinations nested outer-fold results for the selected combination \texttt  {var|p95 + rel\_theta|p95 + mobility|p95}.}}{24}{table.caption.42}\protected@file@percent }
-\newlabel{tab:notebook104-threshold}{{11}{24}{Feature Family Combinations nested outer-fold results for the selected combination \texttt {var|p95 + rel\_theta|p95 + mobility|p95}}{table.caption.42}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {26}{\ignorespaces Pooled out-of-fold ROC curve for the selected Feature Family Combinations combination. The pooled AUC is 0.767.}}{24}{figure.caption.43}\protected@file@percent }
-\newlabel{fig:notebook104-validation-roc}{{26}{24}{Pooled out-of-fold ROC curve for the selected Feature Family Combinations combination. The pooled AUC is 0.767}{figure.caption.43}{}}
-\@writefile{toc}{\contentsline {paragraph}{Robustness checks.}{25}{section*.44}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Cross-validated percentile sweep for the channel-median log-variance feature.}}{25}{table.caption.45}\protected@file@percent }
-\newlabel{tab:notebook104-percentile-sweep}{{12}{25}{Cross-validated percentile sweep for the channel-median log-variance feature}{table.caption.45}{}}
-\@writefile{toc}{\contentsline {paragraph}{Conclusion from Feature Family Combinations.}{25}{section*.46}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Standard IFCN-criteria spike detector}{26}{subsection.2.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{The six IFCN criteria.}{26}{section*.47}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Signal representation and candidate generation.}{26}{section*.48}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Numerical implementation of the criteria.}{27}{section*.49}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Training-only calibration and nested evaluation.}{27}{section*.50}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces IFCN Event Detector exploratory IFCN grid. AUC is the mean repeated five-fold value; $P_d$ columns show detection probability at approximately the indicated false-alarm rate.}}{28}{table.caption.51}\protected@file@percent }
-\newlabel{tab:notebook105-grid}{{13}{28}{IFCN Event Detector exploratory IFCN grid. AUC is the mean repeated five-fold value; $P_d$ columns show detection probability at approximately the indicated false-alarm rate}{table.caption.51}{}}
-\@writefile{toc}{\contentsline {paragraph}{Effect of event filters and individual criteria.}{28}{section*.52}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Nested cross-validation result.}{28}{section*.53}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces IFCN Event Detector nested outer-fold performance for the standard IFCN-criteria detector.}}{29}{table.caption.54}\protected@file@percent }
-\newlabel{tab:notebook105-nested}{{14}{29}{IFCN Event Detector nested outer-fold performance for the standard IFCN-criteria detector}{table.caption.54}{}}
-\@writefile{toc}{\contentsline {paragraph}{Interpretation and relation to the reference.}{29}{section*.55}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.8}Kalman filtering before IFCN spike detection}{30}{subsection.2.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Processing order and leakage control.}{30}{section*.56}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{IFCN event detection after filtering.}{30}{section*.58}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {27}{\ignorespaces Kalman smoothing audit from Kalman--IFCN Comparison. The light filter ($Q/R=0.50$) attenuates rapid fluctuations while retaining sharper transients more effectively than the medium filter ($Q/R=0.10$).}}{31}{figure.caption.57}\protected@file@percent }
-\newlabel{fig:notebook117-kalman-smoothing}{{27}{31}{Kalman smoothing audit from Kalman--IFCN Comparison. The light filter ($Q/R=0.50$) attenuates rapid fluctuations while retaining sharper transients more effectively than the medium filter ($Q/R=0.10$)}{figure.caption.57}{}}
-\@writefile{toc}{\contentsline {paragraph}{Cross-validation design.}{31}{section*.59}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{IFCN grid and nested results.}{31}{section*.60}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Kalman--IFCN Comparison nested comparison of the IFCN detector before and after Kalman filtering.}}{31}{table.caption.61}\protected@file@percent }
-\newlabel{tab:notebook117-ifcn}{{15}{31}{Kalman--IFCN Comparison nested comparison of the IFCN detector before and after Kalman filtering}{table.caption.61}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {28}{\ignorespaces Kalman--IFCN Comparison out-of-fold comparison. The left panel compares the nested IFCN detector; the right panel compares the robust deterministic feature combination.}}{32}{figure.caption.62}\protected@file@percent }
-\newlabel{fig:notebook117-comparison}{{28}{32}{Kalman--IFCN Comparison out-of-fold comparison. The left panel compares the nested IFCN detector; the right panel compares the robust deterministic feature combination}{figure.caption.62}{}}
-\@writefile{toc}{\contentsline {paragraph}{Effect on deterministic features.}{32}{section*.63}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Kalman--IFCN Comparison deterministic feature comparison under five-fold cross-validation.}}{32}{table.caption.64}\protected@file@percent }
-\newlabel{tab:notebook117-deterministic}{{16}{32}{Kalman--IFCN Comparison deterministic feature comparison under five-fold cross-validation}{table.caption.64}{}}
-\@writefile{toc}{\contentsline {paragraph}{Qualitative interpretation and conclusion.}{33}{section*.65}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.9}Unified comparison of spectral and hybrid detectors (Legacy Detector Comparison)}{33}{subsection.2.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Why a unified experiment was needed.}{33}{section*.66}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Feature families and preprocessing.}{33}{section*.67}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {29}{\ignorespaces Descriptive group-average PSD overview from Legacy Detector Comparison. The plot shows median log-power and interquartile ranges, followed by the epilepsy-diagnosis minus healthy difference. It is descriptive and is not used to fit the detectors.}}{34}{figure.caption.68}\protected@file@percent }
-\newlabel{fig:notebook106-psd-overview}{{29}{34}{Descriptive group-average PSD overview from Legacy Detector Comparison. The plot shows median log-power and interquartile ranges, followed by the epilepsy-diagnosis minus healthy difference. It is descriptive and is not used to fit the detectors}{figure.caption.68}{}}
-\@writefile{toc}{\contentsline {paragraph}{From binary rules to continuous spectral scores.}{34}{section*.69}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Hybrid and absolute spectral-shape models.}{34}{section*.70}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Unified Legacy Detector Comparison comparison of the five spectral and hybrid detectors.}}{35}{table.caption.71}\protected@file@percent }
-\newlabel{tab:notebook106-comparison}{{17}{35}{Unified Legacy Detector Comparison comparison of the five spectral and hybrid detectors}{table.caption.71}{}}
-\@writefile{toc}{\contentsline {paragraph}{Interpretation of the comparison.}{35}{section*.73}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Limitations and conclusion.}{35}{section*.74}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {30}{\ignorespaces Pooled out-of-fold ROC comparison for the five unified Legacy Detector Comparison detectors.}}{36}{figure.caption.72}\protected@file@percent }
-\newlabel{fig:notebook106-roc-comparison}{{30}{36}{Pooled out-of-fold ROC comparison for the five unified Legacy Detector Comparison detectors}{figure.caption.72}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.10}Entropy features: independent structure or another amplitude proxy?}{37}{subsection.2.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Entropy definitions.}{37}{section*.75}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Evaluation protocol.}{38}{section*.76}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {31}{\ignorespaces One-sided out-of-fold ROC curves grouped by entropy family. The amplitude-based reference family is compared with amplitude-free median and tail summaries.}}{38}{figure.caption.77}\protected@file@percent }
-\newlabel{fig:notebook112-entropy-families}{{31}{38}{One-sided out-of-fold ROC curves grouped by entropy family. The amplitude-based reference family is compared with amplitude-free median and tail summaries}{figure.caption.77}{}}
-\@writefile{toc}{\contentsline {paragraph}{Are the individual entropy features independent of variance?}{38}{section*.78}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Do entropy features improve the amplitude baseline?}{38}{section*.80}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Individual entropy features, ordered approximately by single-feature discrimination. ``Residual AUC'' is measured after removing the feature's linear dependence on \texttt  {var|p95} using healthy training recordings only.}}{39}{table.caption.79}\protected@file@percent }
-\newlabel{tab:notebook112-individual}{{18}{39}{Individual entropy features, ordered approximately by single-feature discrimination. ``Residual AUC'' is measured after removing the feature's linear dependence on \texttt {var|p95} using healthy training recordings only}{table.caption.79}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Best amplitude--entropy pairs from ten repeated five-fold cross-validation.}}{39}{table.caption.81}\protected@file@percent }
-\newlabel{tab:notebook112-pairs}{{19}{39}{Best amplitude--entropy pairs from ten repeated five-fold cross-validation}{table.caption.81}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces Outer five-fold evaluation of the entropy detectors.}}{39}{table.caption.82}\protected@file@percent }
-\newlabel{tab:notebook112-detectors}{{20}{39}{Outer five-fold evaluation of the entropy detectors}{table.caption.82}{}}
-\@writefile{toc}{\contentsline {paragraph}{Conclusion: better, or mostly the same as variance?}{39}{section*.85}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {32}{\ignorespaces Pooled out-of-fold ROC comparison for the variance baseline, the best amplitude-free entropy, the best amplitude--entropy pair, and the compact three-feature model.}}{40}{figure.caption.83}\protected@file@percent }
-\newlabel{fig:notebook112-pooled-roc}{{32}{40}{Pooled out-of-fold ROC comparison for the variance baseline, the best amplitude-free entropy, the best amplitude--entropy pair, and the compact three-feature model}{figure.caption.83}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {33}{\ignorespaces Individual pooled ROC panels for the four Entropy Feature Combinations detectors.}}{40}{figure.caption.84}\protected@file@percent }
-\newlabel{fig:notebook112-roc-panels}{{33}{40}{Individual pooled ROC panels for the four Entropy Feature Combinations detectors}{figure.caption.84}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.11}Burst breadth, synchrony, and temporal persistence (Spectral Burst + Spatial Features)}{41}{subsection.2.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Signal representation and intuition.}{41}{section*.86}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Cross-validation and fold-safe calibration.}{42}{section*.87}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {34}{\ignorespaces Descriptive spatial-breadth profiles. The curves show the percentage of clean windows in which at least $N$ bipolar channels exceed $z=4$ for line length and wavelet energy. Shaded regions show the 10th--90th percentile range across recordings.}}{42}{figure.caption.88}\protected@file@percent }
-\newlabel{fig:notebook113-breadth}{{34}{42}{Descriptive spatial-breadth profiles. The curves show the percentage of clean windows in which at least $N$ bipolar channels exceed $z=4$ for line length and wavelet energy. Shaded regions show the 10th--90th percentile range across recordings}{figure.caption.88}{}}
-\@writefile{toc}{\contentsline {paragraph}{single-channel burst: single-channel burst-rate OR rule.}{42}{section*.89}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{spatial-breadth: spatial breadth.}{43}{section*.90}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces single-channel burst and spatial-breadth detector results under the unified Spectral Burst + Spatial Features protocol.}}{43}{table.caption.91}\protected@file@percent }
-\newlabel{tab:notebook113-step13-14}{{21}{43}{single-channel burst and spatial-breadth detector results under the unified Spectral Burst + Spatial Features protocol}{table.caption.91}{}}
-\@writefile{toc}{\contentsline {paragraph}{synchrony, persistence, and spectral-burst: synchrony, persistence, and spectral bursts.}{43}{section*.92}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces synchrony, persistence, and spectral-burst robust-sum candidates. The candidate screening uses ten repeated five-fold cross-validation; the final selected candidates were then evaluated with the full outer-fold procedure.}}{44}{table.caption.93}\protected@file@percent }
-\newlabel{tab:notebook113-step15-candidates}{{22}{44}{synchrony, persistence, and spectral-burst robust-sum candidates. The candidate screening uses ten repeated five-fold cross-validation; the final selected candidates were then evaluated with the full outer-fold procedure}{table.caption.93}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {35}{\ignorespaces Single-feature ROC curves grouped by the three stages of Spectral Burst + Spatial Features: single-channel burst rates, spatial breadth, and synchrony/persistence or spectral-burst features.}}{44}{figure.caption.94}\protected@file@percent }
-\newlabel{fig:notebook113-families}{{35}{44}{Single-feature ROC curves grouped by the three stages of Spectral Burst + Spatial Features: single-channel burst rates, spatial breadth, and synchrony/persistence or spectral-burst features}{figure.caption.94}{}}
-\@writefile{toc}{\contentsline {paragraph}{Side-by-side comparison.}{44}{section*.95}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Is this better than variance?}{44}{section*.99}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {23}{\ignorespaces Final Spectral Burst + Spatial Features comparison using pooled out-of-fold predictions.}}{45}{table.caption.96}\protected@file@percent }
-\newlabel{tab:notebook113-final}{{23}{45}{Final Spectral Burst + Spatial Features comparison using pooled out-of-fold predictions}{table.caption.96}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {36}{\ignorespaces Pooled out-of-fold ROC comparison for the principal single-channel burst--15 detectors.}}{45}{figure.caption.97}\protected@file@percent }
-\newlabel{fig:notebook113-pooled-roc}{{36}{45}{Pooled out-of-fold ROC comparison for the principal single-channel burst--15 detectors}{figure.caption.97}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {37}{\ignorespaces Individual pooled ROC panels for the six principal Spectral Burst + Spatial Features detectors.}}{46}{figure.caption.98}\protected@file@percent }
-\newlabel{fig:notebook113-roc-panels}{{37}{46}{Individual pooled ROC panels for the six principal Spectral Burst + Spatial Features detectors}{figure.caption.98}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.12}Unnormalized line length and complementary feature combinations (Line + Spectral Combinations)}{47}{subsection.2.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Why this experiment follows the earlier notebooks.}{47}{section*.100}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Evaluation protocol.}{47}{section*.101}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Single-feature comparison.}{47}{section*.103}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {38}{\ignorespaces Univariate out-of-fold ROC curves for the six unnormalized line-length summaries and for the earlier amplitude, spectral, complexity, breadth, and synchrony features.}}{48}{figure.caption.102}\protected@file@percent }
-\newlabel{fig:notebook116-feature-families}{{38}{48}{Univariate out-of-fold ROC curves for the six unnormalized line-length summaries and for the earlier amplitude, spectral, complexity, breadth, and synchrony features}{figure.caption.102}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {24}{\ignorespaces Representative single-feature results from Line + Spectral Combinations.}}{48}{table.caption.104}\protected@file@percent }
-\newlabel{tab:notebook116-univariate}{{24}{48}{Representative single-feature results from Line + Spectral Combinations}{table.caption.104}{}}
-\@writefile{toc}{\contentsline {paragraph}{What does line length overlap with?}{48}{section*.105}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Pairwise combinations with line length.}{48}{section*.106}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {25}{\ignorespaces Best pairwise combinations with the primary line-length feature.}}{49}{table.caption.107}\protected@file@percent }
-\newlabel{tab:notebook116-pairs}{{25}{49}{Best pairwise combinations with the primary line-length feature}{table.caption.107}{}}
-\@writefile{toc}{\contentsline {paragraph}{Full detector comparison.}{49}{section*.108}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {26}{\ignorespaces Final Line + Spectral Combinations detector comparison using outer five-fold evaluation.}}{49}{table.caption.109}\protected@file@percent }
-\newlabel{tab:notebook116-final}{{26}{49}{Final Line + Spectral Combinations detector comparison using outer five-fold evaluation}{table.caption.109}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {39}{\ignorespaces Pooled out-of-fold ROC comparison of line length, earlier benchmarks, and selected combinations.}}{50}{figure.caption.110}\protected@file@percent }
-\newlabel{fig:notebook116-pooled-roc}{{39}{50}{Pooled out-of-fold ROC comparison of line length, earlier benchmarks, and selected combinations}{figure.caption.110}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {40}{\ignorespaces Individual pooled ROC panels for the key Line + Spectral Combinations detectors.}}{51}{figure.caption.111}\protected@file@percent }
-\newlabel{fig:notebook116-roc-panels}{{40}{51}{Individual pooled ROC panels for the key Line + Spectral Combinations detectors}{figure.caption.111}{}}
-\@writefile{toc}{\contentsline {paragraph}{Conclusion and interpretation.}{51}{section*.112}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3}Final conclusion: toward a reproducible five-fold EEG detector}{52}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Purpose of the final comparison}{52}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}How the detector families evolved}{52}{subsection.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {41}{\ignorespaces Comparison of representative detector families using pooled outer-fold AUC. Error bars show the available bootstrap 95\% intervals. The models were developed in different notebooks and should therefore be interpreted as a development comparison rather than a locked head-to-head clinical benchmark.}}{53}{figure.caption.113}\protected@file@percent }
-\newlabel{fig:final-auc-comparison}{{41}{53}{Comparison of representative detector families using pooled outer-fold AUC. Error bars show the available bootstrap 95\% intervals. The models were developed in different notebooks and should therefore be interpreted as a development comparison rather than a locked head-to-head clinical benchmark}{figure.caption.113}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Final performance comparison}{53}{subsection.3.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {27}{\ignorespaces Representative final five-fold cross-validation comparison. Values are pooled outer-fold AUC unless otherwise noted.}}{54}{table.caption.114}\protected@file@percent }
-\newlabel{tab:final-detector-comparison}{{27}{54}{Representative final five-fold cross-validation comparison. Values are pooled outer-fold AUC unless otherwise noted}{table.caption.114}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {42}{\ignorespaces Mean outer-fold detection and false-alarm rates for representative detector families. The bars illustrate the operating-point trade-off; they are not a substitute for a clinically selected sensitivity/specificity analysis.}}{54}{figure.caption.115}\protected@file@percent }
-\newlabel{fig:final-operating-points}{{42}{54}{Mean outer-fold detection and false-alarm rates for representative detector families. The bars illustrate the operating-point trade-off; they are not a substitute for a clinically selected sensitivity/specificity analysis}{figure.caption.115}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Why the line-plus-spectral model is the preferred development candidate}{55}{subsection.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}What can and cannot be concluded}{55}{subsection.3.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Required next validation stage}{56}{subsection.3.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7}Final summary}{56}{subsection.3.7}\protected@file@percent }
+\newlabel{fig:variance-whole}{{13a}{13}{Whole-recording variance distribution}{figure.caption.18}{}}
+\newlabel{sub@fig:variance-whole}{{a}{13}{Whole-recording variance distribution}{figure.caption.18}{}}
+\newlabel{fig:variance-median}{{13b}{13}{Median window-variance distribution}{figure.caption.18}{}}
+\newlabel{sub@fig:variance-median}{{b}{13}{Median window-variance distribution}{figure.caption.18}{}}
+\newlabel{fig:variance-p95}{{13c}{13}{95th-percentile window-variance distribution}{figure.caption.18}{}}
+\newlabel{sub@fig:variance-p95}{{c}{13}{95th-percentile window-variance distribution}{figure.caption.18}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Log-variance distributions across the three temporal aggregation summaries.}}{13}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:variance-distributions}{{13}{13}{Log-variance distributions across the three temporal aggregation summaries}{figure.caption.18}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.4.2}Out-of-fold detector evaluation}{13}{subsubsection.2.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Validation ROC curve for the p95 variance detector.}}{14}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:variance-roc}{{14}{14}{Validation ROC curve for the p95 variance detector}{figure.caption.19}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Stratified five-fold cross-validation used by Variance Baseline. Each fold fits the model on four folds and evaluates the held-out fold; the held-out predictions are pooled into out-of-fold metrics.}}{14}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:five-fold-cv}{{15}{14}{Stratified five-fold cross-validation used by Variance Baseline. Each fold fits the model on four folds and evaluates the held-out fold; the held-out predictions are pooled into out-of-fold metrics}{figure.caption.20}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Variance Baseline cell 6: five-fold comparison of the variance features.}}{15}{table.caption.21}\protected@file@percent }
+\newlabel{tab:variance-feature-cv}{{3}{15}{Variance Baseline cell 6: five-fold comparison of the variance features}{table.caption.21}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Variance Baseline cell 7: fold-specific p95 detector results.}}{15}{table.caption.22}\protected@file@percent }
+\newlabel{tab:p95-fold-results}{{4}{15}{Variance Baseline cell 7: fold-specific p95 detector results}{table.caption.22}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Variance Baseline cell 7: pooled out-of-fold confusion matrix.}}{15}{table.caption.23}\protected@file@percent }
+\newlabel{tab:p95-confusion}{{5}{15}{Variance Baseline cell 7: pooled out-of-fold confusion matrix}{table.caption.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Channel and window aggregation comparison}{15}{subsection.2.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Channel + Window Aggregation repeated five-fold cross-validation results over all recordings. Gaussian scores are mean AUC $\pm $ SD over ten fold assignments; the one-sided column uses only the direction of the feature difference.}}{16}{table.caption.24}\protected@file@percent }
+\newlabel{tab:notebook103-results}{{6}{16}{Channel + Window Aggregation repeated five-fold cross-validation results over all recordings. Gaussian scores are mean AUC $\pm $ SD over ten fold assignments; the one-sided column uses only the direction of the feature difference}{table.caption.24}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Channel + Window Aggregation out-of-fold ROC comparisons. The panels compare median and 95th-percentile temporal summaries after different channel reductions, followed by whole-signal and multichannel reference models.}}{17}{figure.caption.25}\protected@file@percent }
+\newlabel{fig:notebook103-roc-panels}{{16}{17}{Channel + Window Aggregation out-of-fold ROC comparisons. The panels compare median and 95th-percentile temporal summaries after different channel reductions, followed by whole-signal and multichannel reference models}{figure.caption.25}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Per-channel standardized difference in log variance: epilepsy-diagnosis group minus healthy group.}}{17}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:notebook103-channel-levels}{{17}{17}{Per-channel standardized difference in log variance: epilepsy-diagnosis group minus healthy group}{figure.caption.26}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Channel + Window Aggregation nested-threshold evaluation for the selected `median\_ch|p95` feature.}}{18}{table.caption.27}\protected@file@percent }
+\newlabel{tab:notebook103-threshold}{{7}{18}{Channel + Window Aggregation nested-threshold evaluation for the selected `median\_ch|p95` feature}{table.caption.27}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Expansion to interpretable feature families}{18}{subsection.2.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Pooled out-of-fold ROC curve for the selected `median\_ch|p95` detector with nested cross-validated thresholds.}}{19}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:notebook103-validation-roc}{{18}{19}{Pooled out-of-fold ROC curve for the selected `median\_ch|p95` detector with nested cross-validated thresholds}{figure.caption.28}{}}
+\@writefile{toc}{\contentsline {paragraph}{Evaluation design.}{19}{section*.29}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Window-level construction.}{19}{section*.30}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Single-feature comparison.}{20}{section*.31}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Feature Family Combinations repeated cross-validated AUCs for the 25 scalar features. The reported value is the mean over ten stratified five-fold assignments; the one-sided column is the directional ranking score.}}{20}{table.caption.32}\protected@file@percent }
+\newlabel{tab:notebook104-single-features}{{8}{20}{Feature Family Combinations repeated cross-validated AUCs for the 25 scalar features. The reported value is the mean over ten stratified five-fold assignments; the one-sided column is the directional ranking score}{table.caption.32}{}}
+\@writefile{toc}{\contentsline {paragraph}{Redundancy and complementarity.}{20}{section*.34}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces Feature Family Combinations one-sided out-of-fold ROC curves grouped by feature family. A feature whose observed epilepsy direction is lower is automatically sign-flipped using training data. The amplitude/shape family is generally strongest, while several spectral and spike-rate features provide weaker but potentially complementary signals.}}{21}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:notebook104-family-rocs}{{19}{21}{Feature Family Combinations one-sided out-of-fold ROC curves grouped by feature family. A feature whose observed epilepsy direction is lower is automatically sign-flipped using training data. The amplitude/shape family is generally strongest, while several spectral and spike-rate features provide weaker but potentially complementary signals}{figure.caption.33}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Representative correlations with the reference feature \texttt  {var|p95}, alongside the corresponding best single-feature AUC.}}{21}{table.caption.35}\protected@file@percent }
+\newlabel{tab:notebook104-correlation}{{9}{21}{Representative correlations with the reference feature \texttt {var|p95}, alongside the corresponding best single-feature AUC}{table.caption.35}{}}
+\@writefile{toc}{\contentsline {paragraph}{A compact multifeature model.}{21}{section*.36}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Highest-ranking candidate feature combinations in the updated Feature Family Combinations analysis.}}{22}{table.caption.37}\protected@file@percent }
+\newlabel{tab:notebook104-combinations}{{10}{22}{Highest-ranking candidate feature combinations in the updated Feature Family Combinations analysis}{table.caption.37}{}}
+\@writefile{toc}{\contentsline {paragraph}{Nested threshold evaluation.}{22}{section*.38}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Feature Family Combinations nested outer-fold results for the selected combination \texttt  {var|p95 + rel\_theta|p95 + mobility|p95}.}}{23}{table.caption.39}\protected@file@percent }
+\newlabel{tab:notebook104-threshold}{{11}{23}{Feature Family Combinations nested outer-fold results for the selected combination \texttt {var|p95 + rel\_theta|p95 + mobility|p95}}{table.caption.39}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces Pooled out-of-fold ROC curve for the selected Feature Family Combinations combination. The pooled AUC is 0.767.}}{23}{figure.caption.40}\protected@file@percent }
+\newlabel{fig:notebook104-validation-roc}{{20}{23}{Pooled out-of-fold ROC curve for the selected Feature Family Combinations combination. The pooled AUC is 0.767}{figure.caption.40}{}}
+\@writefile{toc}{\contentsline {paragraph}{Robustness checks.}{23}{section*.41}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Cross-validated percentile sweep for the channel-median log-variance feature.}}{24}{table.caption.42}\protected@file@percent }
+\newlabel{tab:notebook104-percentile-sweep}{{12}{24}{Cross-validated percentile sweep for the channel-median log-variance feature}{table.caption.42}{}}
+\@writefile{toc}{\contentsline {paragraph}{Conclusion from Feature Family Combinations.}{24}{section*.43}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Standard IFCN-criteria spike detector}{24}{subsection.2.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The six IFCN criteria.}{25}{section*.44}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Signal representation and candidate generation.}{25}{section*.45}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Numerical implementation of the criteria.}{25}{section*.46}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Training-only calibration and nested evaluation.}{26}{section*.47}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces IFCN Event Detector exploratory IFCN grid. AUC is the mean repeated five-fold value; $P_d$ columns show detection probability at approximately the indicated false-alarm rate.}}{27}{table.caption.48}\protected@file@percent }
+\newlabel{tab:notebook105-grid}{{13}{27}{IFCN Event Detector exploratory IFCN grid. AUC is the mean repeated five-fold value; $P_d$ columns show detection probability at approximately the indicated false-alarm rate}{table.caption.48}{}}
+\@writefile{toc}{\contentsline {paragraph}{Effect of event filters and individual criteria.}{27}{section*.49}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Nested cross-validation result.}{27}{section*.50}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces IFCN Event Detector nested outer-fold performance for the standard IFCN-criteria detector.}}{28}{table.caption.51}\protected@file@percent }
+\newlabel{tab:notebook105-nested}{{14}{28}{IFCN Event Detector nested outer-fold performance for the standard IFCN-criteria detector}{table.caption.51}{}}
+\@writefile{toc}{\contentsline {paragraph}{Interpretation and relation to the reference.}{28}{section*.52}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.8}Kalman filtering before IFCN spike detection}{28}{subsection.2.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Processing order and leakage control.}{28}{section*.53}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces Kalman smoothing audit from Kalman--IFCN Comparison. The light filter ($Q/R=0.50$) attenuates rapid fluctuations while retaining sharper transients more effectively than the medium filter ($Q/R=0.10$).}}{29}{figure.caption.54}\protected@file@percent }
+\newlabel{fig:notebook117-kalman-smoothing}{{21}{29}{Kalman smoothing audit from Kalman--IFCN Comparison. The light filter ($Q/R=0.50$) attenuates rapid fluctuations while retaining sharper transients more effectively than the medium filter ($Q/R=0.10$)}{figure.caption.54}{}}
+\@writefile{toc}{\contentsline {paragraph}{IFCN event detection after filtering.}{29}{section*.55}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cross-validation design.}{30}{section*.56}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{IFCN grid and nested results.}{30}{section*.57}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Kalman--IFCN Comparison nested comparison of the IFCN detector before and after Kalman filtering.}}{30}{table.caption.58}\protected@file@percent }
+\newlabel{tab:notebook117-ifcn}{{15}{30}{Kalman--IFCN Comparison nested comparison of the IFCN detector before and after Kalman filtering}{table.caption.58}{}}
+\@writefile{toc}{\contentsline {paragraph}{Effect on deterministic features.}{30}{section*.60}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces Kalman--IFCN Comparison out-of-fold comparison. The left panel compares the nested IFCN detector; the right panel compares the robust deterministic feature combination.}}{31}{figure.caption.59}\protected@file@percent }
+\newlabel{fig:notebook117-comparison}{{22}{31}{Kalman--IFCN Comparison out-of-fold comparison. The left panel compares the nested IFCN detector; the right panel compares the robust deterministic feature combination}{figure.caption.59}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Kalman--IFCN Comparison deterministic feature comparison under five-fold cross-validation.}}{31}{table.caption.61}\protected@file@percent }
+\newlabel{tab:notebook117-deterministic}{{16}{31}{Kalman--IFCN Comparison deterministic feature comparison under five-fold cross-validation}{table.caption.61}{}}
+\@writefile{toc}{\contentsline {paragraph}{Qualitative interpretation and conclusion.}{31}{section*.62}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.9}Unified comparison of spectral and hybrid detectors}{32}{subsection.2.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Why a unified experiment was needed.}{32}{section*.63}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Feature families and preprocessing.}{32}{section*.64}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{From binary rules to continuous spectral scores.}{32}{section*.66}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {23}{\ignorespaces Descriptive group-average PSD overview from Legacy Detector Comparison. The plot shows median log-power and interquartile ranges, followed by the epilepsy-diagnosis minus healthy difference. It is descriptive and is not used to fit the detectors.}}{33}{figure.caption.65}\protected@file@percent }
+\newlabel{fig:notebook106-psd-overview}{{23}{33}{Descriptive group-average PSD overview from Legacy Detector Comparison. The plot shows median log-power and interquartile ranges, followed by the epilepsy-diagnosis minus healthy difference. It is descriptive and is not used to fit the detectors}{figure.caption.65}{}}
+\@writefile{toc}{\contentsline {paragraph}{Hybrid and absolute spectral-shape models.}{33}{section*.67}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Interpretation of the comparison.}{33}{section*.70}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Unified Legacy Detector Comparison comparison of the five spectral and hybrid detectors.}}{34}{table.caption.68}\protected@file@percent }
+\newlabel{tab:notebook106-comparison}{{17}{34}{Unified Legacy Detector Comparison comparison of the five spectral and hybrid detectors}{table.caption.68}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {24}{\ignorespaces Pooled out-of-fold ROC comparison for the five unified detectors.}}{34}{figure.caption.69}\protected@file@percent }
+\newlabel{fig:notebook106-roc-comparison}{{24}{34}{Pooled out-of-fold ROC comparison for the five unified detectors}{figure.caption.69}{}}
+\@writefile{toc}{\contentsline {paragraph}{Limitations and conclusion.}{34}{section*.71}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.10}Entropy features: independent structure or another amplitude proxy?}{35}{subsection.2.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Entropy definitions.}{35}{section*.72}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Evaluation protocol.}{36}{section*.73}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {25}{\ignorespaces One-sided out-of-fold ROC curves grouped by entropy family. The amplitude-based reference family is compared with amplitude-free median and tail summaries.}}{36}{figure.caption.74}\protected@file@percent }
+\newlabel{fig:notebook112-entropy-families}{{25}{36}{One-sided out-of-fold ROC curves grouped by entropy family. The amplitude-based reference family is compared with amplitude-free median and tail summaries}{figure.caption.74}{}}
+\@writefile{toc}{\contentsline {paragraph}{Are the individual entropy features independent of variance?}{36}{section*.75}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Individual entropy features, ordered approximately by single-feature discrimination. ``Residual AUC'' is measured after removing the feature's linear dependence on \texttt  {var|p95} using healthy training recordings only.}}{37}{table.caption.76}\protected@file@percent }
+\newlabel{tab:notebook112-individual}{{18}{37}{Individual entropy features, ordered approximately by single-feature discrimination. ``Residual AUC'' is measured after removing the feature's linear dependence on \texttt {var|p95} using healthy training recordings only}{table.caption.76}{}}
+\@writefile{toc}{\contentsline {paragraph}{Do entropy features improve the amplitude baseline?}{37}{section*.77}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Best amplitude--entropy pairs from ten repeated five-fold cross-validation.}}{37}{table.caption.78}\protected@file@percent }
+\newlabel{tab:notebook112-pairs}{{19}{37}{Best amplitude--entropy pairs from ten repeated five-fold cross-validation}{table.caption.78}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces Outer five-fold evaluation of the entropy detectors.}}{37}{table.caption.79}\protected@file@percent }
+\newlabel{tab:notebook112-detectors}{{20}{37}{Outer five-fold evaluation of the entropy detectors}{table.caption.79}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {26}{\ignorespaces Pooled out-of-fold ROC comparison for the variance baseline, the best amplitude-free entropy, the best amplitude--entropy pair, and the compact three-feature model.}}{38}{figure.caption.80}\protected@file@percent }
+\newlabel{fig:notebook112-pooled-roc}{{26}{38}{Pooled out-of-fold ROC comparison for the variance baseline, the best amplitude-free entropy, the best amplitude--entropy pair, and the compact three-feature model}{figure.caption.80}{}}
+\@writefile{toc}{\contentsline {paragraph}{Conclusion: better, or mostly the same as variance?}{38}{section*.82}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {27}{\ignorespaces Individual pooled ROC panels for the four Entropy Feature Combinations detectors.}}{38}{figure.caption.81}\protected@file@percent }
+\newlabel{fig:notebook112-roc-panels}{{27}{38}{Individual pooled ROC panels for the four Entropy Feature Combinations detectors}{figure.caption.81}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.11}Burst breadth, synchrony, and temporal persistence (Spectral Burst + Spatial Features)}{39}{subsection.2.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Signal representation and intuition.}{39}{section*.83}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cross-validation and fold-safe calibration.}{40}{section*.84}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {28}{\ignorespaces Descriptive spatial-breadth profiles. The curves show the percentage of clean windows in which at least $N$ bipolar channels exceed $z=4$ for line length and wavelet energy. Shaded regions show the 10th--90th percentile range across recordings.}}{40}{figure.caption.85}\protected@file@percent }
+\newlabel{fig:notebook113-breadth}{{28}{40}{Descriptive spatial-breadth profiles. The curves show the percentage of clean windows in which at least $N$ bipolar channels exceed $z=4$ for line length and wavelet energy. Shaded regions show the 10th--90th percentile range across recordings}{figure.caption.85}{}}
+\@writefile{toc}{\contentsline {paragraph}{single-channel burst: single-channel burst-rate OR rule.}{40}{section*.86}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{spatial-breadth: spatial breadth.}{40}{section*.87}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces single-channel burst and spatial-breadth detector results under the unified Spectral Burst + Spatial Features protocol.}}{41}{table.caption.88}\protected@file@percent }
+\newlabel{tab:notebook113-step13-14}{{21}{41}{single-channel burst and spatial-breadth detector results under the unified Spectral Burst + Spatial Features protocol}{table.caption.88}{}}
+\@writefile{toc}{\contentsline {paragraph}{synchrony, persistence, and spectral-burst: synchrony, persistence, and spectral bursts.}{41}{section*.89}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces synchrony, persistence, and spectral-burst robust-sum candidates. The candidate screening uses ten repeated five-fold cross-validation; the final selected candidates were then evaluated with the full outer-fold procedure.}}{42}{table.caption.90}\protected@file@percent }
+\newlabel{tab:notebook113-step15-candidates}{{22}{42}{synchrony, persistence, and spectral-burst robust-sum candidates. The candidate screening uses ten repeated five-fold cross-validation; the final selected candidates were then evaluated with the full outer-fold procedure}{table.caption.90}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {29}{\ignorespaces Single-feature ROC curves grouped by the three stages of Spectral Burst + Spatial Features: single-channel burst rates, spatial breadth, and synchrony/persistence or spectral-burst features.}}{42}{figure.caption.91}\protected@file@percent }
+\newlabel{fig:notebook113-families}{{29}{42}{Single-feature ROC curves grouped by the three stages of Spectral Burst + Spatial Features: single-channel burst rates, spatial breadth, and synchrony/persistence or spectral-burst features}{figure.caption.91}{}}
+\@writefile{toc}{\contentsline {paragraph}{Side-by-side comparison.}{42}{section*.92}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {23}{\ignorespaces Final Spectral Burst + Spatial Features comparison using pooled out-of-fold predictions.}}{42}{table.caption.93}\protected@file@percent }
+\newlabel{tab:notebook113-final}{{23}{42}{Final Spectral Burst + Spatial Features comparison using pooled out-of-fold predictions}{table.caption.93}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {30}{\ignorespaces Pooled out-of-fold ROC comparison for the principal single-channel burst--15 detectors.}}{43}{figure.caption.94}\protected@file@percent }
+\newlabel{fig:notebook113-pooled-roc}{{30}{43}{Pooled out-of-fold ROC comparison for the principal single-channel burst--15 detectors}{figure.caption.94}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {31}{\ignorespaces Individual pooled ROC panels for the six principal Spectral Burst + Spatial Features detectors.}}{43}{figure.caption.95}\protected@file@percent }
+\newlabel{fig:notebook113-roc-panels}{{31}{43}{Individual pooled ROC panels for the six principal Spectral Burst + Spatial Features detectors}{figure.caption.95}{}}
+\@writefile{toc}{\contentsline {paragraph}{Is this better than variance?}{44}{section*.96}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.12}Unnormalized line length and complementary feature combinations (Line + Spectral Combinations)}{44}{subsection.2.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Why this experiment follows the earlier notebooks.}{44}{section*.97}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Evaluation protocol.}{45}{section*.98}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {32}{\ignorespaces Univariate out-of-fold ROC curves for the six unnormalized line-length summaries and for the earlier amplitude, spectral, complexity, breadth, and synchrony features.}}{45}{figure.caption.99}\protected@file@percent }
+\newlabel{fig:notebook116-feature-families}{{32}{45}{Univariate out-of-fold ROC curves for the six unnormalized line-length summaries and for the earlier amplitude, spectral, complexity, breadth, and synchrony features}{figure.caption.99}{}}
+\@writefile{toc}{\contentsline {paragraph}{Single-feature comparison.}{45}{section*.100}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {24}{\ignorespaces Representative single-feature results from Line + Spectral Combinations.}}{46}{table.caption.101}\protected@file@percent }
+\newlabel{tab:notebook116-univariate}{{24}{46}{Representative single-feature results from Line + Spectral Combinations}{table.caption.101}{}}
+\@writefile{toc}{\contentsline {paragraph}{What does line length overlap with?}{46}{section*.102}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Pairwise combinations with line length.}{46}{section*.103}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {25}{\ignorespaces Best pairwise combinations with the primary line-length feature.}}{46}{table.caption.104}\protected@file@percent }
+\newlabel{tab:notebook116-pairs}{{25}{46}{Best pairwise combinations with the primary line-length feature}{table.caption.104}{}}
+\@writefile{toc}{\contentsline {paragraph}{Full detector comparison.}{47}{section*.105}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {26}{\ignorespaces Final Line + Spectral Combinations detector comparison using outer five-fold evaluation.}}{47}{table.caption.106}\protected@file@percent }
+\newlabel{tab:notebook116-final}{{26}{47}{Final Line + Spectral Combinations detector comparison using outer five-fold evaluation}{table.caption.106}{}}
+\@writefile{toc}{\contentsline {paragraph}{Conclusion and interpretation.}{47}{section*.109}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {33}{\ignorespaces Pooled out-of-fold ROC comparison of line length, earlier benchmarks, and selected combinations.}}{48}{figure.caption.107}\protected@file@percent }
+\newlabel{fig:notebook116-pooled-roc}{{33}{48}{Pooled out-of-fold ROC comparison of line length, earlier benchmarks, and selected combinations}{figure.caption.107}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {34}{\ignorespaces Individual pooled ROC panels for the key Line + Spectral Combinations detectors.}}{48}{figure.caption.108}\protected@file@percent }
+\newlabel{fig:notebook116-roc-panels}{{34}{48}{Individual pooled ROC panels for the key Line + Spectral Combinations detectors}{figure.caption.108}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Final conclusion: toward a reproducible five-fold EEG detector}{49}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Purpose of the final comparison}{49}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}How the detector families evolved}{49}{subsection.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {35}{\ignorespaces Comparison of representative detector families using pooled outer-fold AUC. Error bars show the available bootstrap 95\% intervals. The models were developed in different notebooks and should therefore be interpreted as a development comparison rather than a locked head-to-head clinical benchmark.}}{50}{figure.caption.110}\protected@file@percent }
+\newlabel{fig:final-auc-comparison}{{35}{50}{Comparison of representative detector families using pooled outer-fold AUC. Error bars show the available bootstrap 95\% intervals. The models were developed in different notebooks and should therefore be interpreted as a development comparison rather than a locked head-to-head clinical benchmark}{figure.caption.110}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Final performance comparison}{50}{subsection.3.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {27}{\ignorespaces Representative final five-fold cross-validation comparison. Values are pooled outer-fold AUC unless otherwise noted.}}{51}{table.caption.111}\protected@file@percent }
+\newlabel{tab:final-detector-comparison}{{27}{51}{Representative final five-fold cross-validation comparison. Values are pooled outer-fold AUC unless otherwise noted}{table.caption.111}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Why the line-plus-spectral model is the preferred development candidate}{51}{subsection.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {36}{\ignorespaces Mean outer-fold detection and false-alarm rates for representative detector families. The bars illustrate the operating-point trade-off; they are not a substitute for a clinically selected sensitivity/specificity analysis.}}{52}{figure.caption.112}\protected@file@percent }
+\newlabel{fig:final-operating-points}{{36}{52}{Mean outer-fold detection and false-alarm rates for representative detector families. The bars illustrate the operating-point trade-off; they are not a substitute for a clinically selected sensitivity/specificity analysis}{figure.caption.112}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}What can and cannot be concluded}{52}{subsection.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Required next validation stage}{53}{subsection.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7}Final summary}{53}{subsection.3.7}\protected@file@percent }
 \gdef\svg@ink@ver@settings{{\m@ne }{inkscape}{\m@ne }}
-\gdef \@abspage@last{56}
+\gdef \@abspage@last{60}

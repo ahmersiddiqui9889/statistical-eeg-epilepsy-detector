@@ -1,0 +1,81 @@
+\contentsline {section}{Abstract}{i}{Doc-Start}%
+\contentsline {section}{\numberline {1}Introduction}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Background}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Problem statement}{2}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Objectives}{2}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Scope and limitations}{2}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Organization of the report}{2}{subsection.1.5}%
+\contentsline {section}{\numberline {2}Methodology}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Exploratory data analysis}{4}{subsection.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.1}Electrode and channel selection}{6}{subsubsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.2}Data preprocessing}{8}{subsection.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.1}Recording selection and time range}{8}{subsubsection.2.2.1}%
+\contentsline {subsubsection}{\numberline {2.2.2}Channel selection and physical units}{8}{subsubsection.2.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.3}FFT band-pass filtering and resampling}{9}{subsubsection.2.2.3}%
+\contentsline {subsubsection}{\numberline {2.2.4}Cached NumPy representation}{10}{subsubsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.3}Windowing and variance summaries}{10}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Variance features and evaluation protocol}{11}{subsection.2.4}%
+\contentsline {subsubsection}{\numberline {2.4.1}Five-fold cross-validation on the complete dataset}{12}{subsubsection.2.4.1}%
+\contentsline {subsubsection}{\numberline {2.4.2}Out-of-fold detector evaluation}{13}{subsubsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.5}Channel and window aggregation comparison}{15}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Expansion to interpretable feature families}{18}{subsection.2.6}%
+\contentsline {paragraph}{Evaluation design.}{19}{section*.29}%
+\contentsline {paragraph}{Window-level construction.}{19}{section*.30}%
+\contentsline {paragraph}{Single-feature comparison.}{20}{section*.31}%
+\contentsline {paragraph}{Redundancy and complementarity.}{20}{section*.34}%
+\contentsline {paragraph}{A compact multifeature model.}{21}{section*.36}%
+\contentsline {paragraph}{Nested threshold evaluation.}{22}{section*.38}%
+\contentsline {paragraph}{Robustness checks.}{23}{section*.41}%
+\contentsline {paragraph}{Conclusion from Feature Family Combinations.}{24}{section*.43}%
+\contentsline {subsection}{\numberline {2.7}Standard IFCN-criteria spike detector}{24}{subsection.2.7}%
+\contentsline {paragraph}{The six IFCN criteria.}{25}{section*.44}%
+\contentsline {paragraph}{Signal representation and candidate generation.}{25}{section*.45}%
+\contentsline {paragraph}{Numerical implementation of the criteria.}{25}{section*.46}%
+\contentsline {paragraph}{Training-only calibration and nested evaluation.}{26}{section*.47}%
+\contentsline {paragraph}{Effect of event filters and individual criteria.}{27}{section*.49}%
+\contentsline {paragraph}{Nested cross-validation result.}{27}{section*.50}%
+\contentsline {paragraph}{Interpretation and relation to the reference.}{28}{section*.52}%
+\contentsline {subsection}{\numberline {2.8}Kalman filtering before IFCN spike detection}{28}{subsection.2.8}%
+\contentsline {paragraph}{Processing order and leakage control.}{28}{section*.53}%
+\contentsline {paragraph}{IFCN event detection after filtering.}{29}{section*.55}%
+\contentsline {paragraph}{Cross-validation design.}{30}{section*.56}%
+\contentsline {paragraph}{IFCN grid and nested results.}{30}{section*.57}%
+\contentsline {paragraph}{Effect on deterministic features.}{30}{section*.60}%
+\contentsline {paragraph}{Qualitative interpretation and conclusion.}{31}{section*.62}%
+\contentsline {subsection}{\numberline {2.9}Unified comparison of spectral and hybrid detectors}{32}{subsection.2.9}%
+\contentsline {paragraph}{Why a unified experiment was needed.}{32}{section*.63}%
+\contentsline {paragraph}{Feature families and preprocessing.}{32}{section*.64}%
+\contentsline {paragraph}{From binary rules to continuous spectral scores.}{32}{section*.66}%
+\contentsline {paragraph}{Hybrid and absolute spectral-shape models.}{33}{section*.67}%
+\contentsline {paragraph}{Interpretation of the comparison.}{33}{section*.70}%
+\contentsline {paragraph}{Limitations and conclusion.}{34}{section*.71}%
+\contentsline {subsection}{\numberline {2.10}Entropy features: independent structure or another amplitude proxy?}{35}{subsection.2.10}%
+\contentsline {paragraph}{Entropy definitions.}{35}{section*.72}%
+\contentsline {paragraph}{Evaluation protocol.}{36}{section*.73}%
+\contentsline {paragraph}{Are the individual entropy features independent of variance?}{36}{section*.75}%
+\contentsline {paragraph}{Do entropy features improve the amplitude baseline?}{37}{section*.77}%
+\contentsline {paragraph}{Conclusion: better, or mostly the same as variance?}{38}{section*.82}%
+\contentsline {subsection}{\numberline {2.11}Burst breadth, synchrony, and temporal persistence (Spectral Burst + Spatial Features)}{39}{subsection.2.11}%
+\contentsline {paragraph}{Signal representation and intuition.}{39}{section*.83}%
+\contentsline {paragraph}{Cross-validation and fold-safe calibration.}{40}{section*.84}%
+\contentsline {paragraph}{single-channel burst: single-channel burst-rate OR rule.}{40}{section*.86}%
+\contentsline {paragraph}{spatial-breadth: spatial breadth.}{40}{section*.87}%
+\contentsline {paragraph}{synchrony, persistence, and spectral-burst: synchrony, persistence, and spectral bursts.}{41}{section*.89}%
+\contentsline {paragraph}{Side-by-side comparison.}{42}{section*.92}%
+\contentsline {paragraph}{Is this better than variance?}{44}{section*.96}%
+\contentsline {subsection}{\numberline {2.12}Unnormalized line length and complementary feature combinations (Line + Spectral Combinations)}{44}{subsection.2.12}%
+\contentsline {paragraph}{Why this experiment follows the earlier notebooks.}{44}{section*.97}%
+\contentsline {paragraph}{Evaluation protocol.}{45}{section*.98}%
+\contentsline {paragraph}{Single-feature comparison.}{45}{section*.100}%
+\contentsline {paragraph}{What does line length overlap with?}{46}{section*.102}%
+\contentsline {paragraph}{Pairwise combinations with line length.}{46}{section*.103}%
+\contentsline {paragraph}{Full detector comparison.}{47}{section*.105}%
+\contentsline {paragraph}{Conclusion and interpretation.}{47}{section*.109}%
+\contentsline {section}{\numberline {3}Final conclusion: toward a reproducible five-fold EEG detector}{49}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Purpose of the final comparison}{49}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}How the detector families evolved}{49}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Final performance comparison}{50}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Why the line-plus-spectral model is the preferred development candidate}{51}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}What can and cannot be concluded}{52}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Required next validation stage}{53}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}Final summary}{53}{subsection.3.7}%

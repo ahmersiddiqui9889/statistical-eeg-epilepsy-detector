@@ -1,0 +1,27 @@
+\contentsline {table}{\numberline {1}{\ignorespaces Method-based notebook names and GitHub links.}}{3}{table.caption.6}%
+\contentsline {table}{\numberline {2}{\ignorespaces Class, recording, and file characteristics identified during EDA.}}{5}{table.caption.11}%
+\contentsline {table}{\numberline {3}{\ignorespaces Variance Baseline cell 6: five-fold comparison of the variance features.}}{15}{table.caption.21}%
+\contentsline {table}{\numberline {4}{\ignorespaces Variance Baseline cell 7: fold-specific p95 detector results.}}{15}{table.caption.22}%
+\contentsline {table}{\numberline {5}{\ignorespaces Variance Baseline cell 7: pooled out-of-fold confusion matrix.}}{15}{table.caption.23}%
+\contentsline {table}{\numberline {6}{\ignorespaces Channel + Window Aggregation repeated five-fold cross-validation results over all recordings. Gaussian scores are mean AUC $\pm $ SD over ten fold assignments; the one-sided column uses only the direction of the feature difference.}}{16}{table.caption.24}%
+\contentsline {table}{\numberline {7}{\ignorespaces Channel + Window Aggregation nested-threshold evaluation for the selected `median\_ch|p95` feature.}}{18}{table.caption.27}%
+\contentsline {table}{\numberline {8}{\ignorespaces Feature Family Combinations repeated cross-validated AUCs for the 25 scalar features. The reported value is the mean over ten stratified five-fold assignments; the one-sided column is the directional ranking score.}}{20}{table.caption.32}%
+\contentsline {table}{\numberline {9}{\ignorespaces Representative correlations with the reference feature \texttt {var|p95}, alongside the corresponding best single-feature AUC.}}{21}{table.caption.35}%
+\contentsline {table}{\numberline {10}{\ignorespaces Highest-ranking candidate feature combinations in the updated Feature Family Combinations analysis.}}{22}{table.caption.37}%
+\contentsline {table}{\numberline {11}{\ignorespaces Feature Family Combinations nested outer-fold results for the selected combination \texttt {var|p95 + rel\_theta|p95 + mobility|p95}.}}{23}{table.caption.39}%
+\contentsline {table}{\numberline {12}{\ignorespaces Cross-validated percentile sweep for the channel-median log-variance feature.}}{24}{table.caption.42}%
+\contentsline {table}{\numberline {13}{\ignorespaces IFCN Event Detector exploratory IFCN grid. AUC is the mean repeated five-fold value; $P_d$ columns show detection probability at approximately the indicated false-alarm rate.}}{27}{table.caption.48}%
+\contentsline {table}{\numberline {14}{\ignorespaces IFCN Event Detector nested outer-fold performance for the standard IFCN-criteria detector.}}{28}{table.caption.51}%
+\contentsline {table}{\numberline {15}{\ignorespaces Kalman--IFCN Comparison nested comparison of the IFCN detector before and after Kalman filtering.}}{30}{table.caption.58}%
+\contentsline {table}{\numberline {16}{\ignorespaces Kalman--IFCN Comparison deterministic feature comparison under five-fold cross-validation.}}{31}{table.caption.61}%
+\contentsline {table}{\numberline {17}{\ignorespaces Unified Legacy Detector Comparison comparison of the five spectral and hybrid detectors.}}{34}{table.caption.68}%
+\contentsline {table}{\numberline {18}{\ignorespaces Individual entropy features, ordered approximately by single-feature discrimination. ``Residual AUC'' is measured after removing the feature's linear dependence on \texttt {var|p95} using healthy training recordings only.}}{37}{table.caption.76}%
+\contentsline {table}{\numberline {19}{\ignorespaces Best amplitude--entropy pairs from ten repeated five-fold cross-validation.}}{37}{table.caption.78}%
+\contentsline {table}{\numberline {20}{\ignorespaces Outer five-fold evaluation of the entropy detectors.}}{37}{table.caption.79}%
+\contentsline {table}{\numberline {21}{\ignorespaces single-channel burst and spatial-breadth detector results under the unified Spectral Burst + Spatial Features protocol.}}{41}{table.caption.88}%
+\contentsline {table}{\numberline {22}{\ignorespaces synchrony, persistence, and spectral-burst robust-sum candidates. The candidate screening uses ten repeated five-fold cross-validation; the final selected candidates were then evaluated with the full outer-fold procedure.}}{42}{table.caption.90}%
+\contentsline {table}{\numberline {23}{\ignorespaces Final Spectral Burst + Spatial Features comparison using pooled out-of-fold predictions.}}{42}{table.caption.93}%
+\contentsline {table}{\numberline {24}{\ignorespaces Representative single-feature results from Line + Spectral Combinations.}}{46}{table.caption.101}%
+\contentsline {table}{\numberline {25}{\ignorespaces Best pairwise combinations with the primary line-length feature.}}{46}{table.caption.104}%
+\contentsline {table}{\numberline {26}{\ignorespaces Final Line + Spectral Combinations detector comparison using outer five-fold evaluation.}}{47}{table.caption.106}%
+\contentsline {table}{\numberline {27}{\ignorespaces Representative final five-fold cross-validation comparison. Values are pooled outer-fold AUC unless otherwise noted.}}{51}{table.caption.111}%
