@@ -66,6 +66,12 @@ The study focuses on 19-channel scalp EEG recordings sampled at 125~Hz and uses 
 
 The available labels do not include expert seizure or IED annotations. Consequently, the results cannot establish seizure sensitivity, event-level IED accuracy, or clinical diagnostic validity. Additional factors such as age, medication, vigilance state, recording duration, acquisition conditions, and artifacts may influence the observed differences. The system should therefore be regarded as an exploratory research method rather than a clinical diagnostic device.
 
+\subsection{Organization of the report}
+
+This report is intentionally presented as a chronological research record rather than as a fully reorganized final paper. The notebook sections follow the order in which the analyses were developed: initial preprocessing and variance baselines are followed by channel and window aggregation, feature-family expansion, clinically motivated event detection, filtering experiments, entropy and spatial analyses, line-length combinations, and the final comparison. Consequently, some methodological ideas, caveats, and evaluation choices are revisited as the project develops, and later sections may refine or supersede interpretations introduced earlier.
+
+This organization is deliberate. It preserves the process of finding the results and makes the progression of hypotheses, negative results, protocol corrections, feature comparisons, and model-selection decisions visible to the reader and supervisor. The report should therefore be read in two complementary ways: the early sections document the evolving investigation, while the final conclusion synthesizes the evidence and identifies the strongest current development candidate. The chronological presentation is not intended to imply that every intermediate detector is equally valid or that the experiments constitute one pre-registered clinical benchmark. Instead, it provides an auditable account of how the final five-fold cross-validation conclusions were reached.
+
 \section{Methodology}
 
 \subsection{Exploratory data analysis}
