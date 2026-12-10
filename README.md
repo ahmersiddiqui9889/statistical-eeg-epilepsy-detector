@@ -1,3 +1,18 @@
+
+# EEG-Based Epilepsy Detection
+
+A transparent, signal-processing and statistical likelihood-ratio study investigating whether interpretable scalp EEG features can separate recording-level EEGs of individuals with a documented epilepsy diagnosis from healthy controls—without relying on expert seizure or interictal epileptiform discharge (IED) annotations.
+
+
+- **Course:** EE-531: Estimation and Detection Theory
+- **Authors:** Mohammad Ahmer Siddiqui (S26034), Yash Singh (S26036)
+- **Instructor:** Dr. Siddharth Panwar
+- **Report:** [`main.tex`](report/main.pdf) (*Statistical Detection of Epilepsy from Scalp EEG Signals*)
+
+
+---
+
+
 # EEG-Based Epilepsy Detection
 
 ## Notebook naming and chronology
@@ -29,3 +44,4 @@ The names were changed to make the project easier to understand without requirin
 The chronological table is retained because the notebooks document the actual process of finding the results. It shows how the work progressed from preprocessing and a simple variance baseline to increasingly broad feature comparisons and finally to the selected detector candidates. The method-based names improve readability, while the original names in this table preserve the project's history and make old references easier to trace.
 
 This renaming does not imply that every notebook is a separate final model or that the later experiments were planned in advance as one fixed benchmark. The notebooks represent an exploratory research sequence. The final report therefore preserves both the chronological development record and the final methodological synthesis.
+
